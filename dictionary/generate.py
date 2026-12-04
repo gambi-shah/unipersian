@@ -21,11 +21,11 @@ def get_params(value: str) -> str:
 #             f'    \\def\\{key}{params}{{{value}}}\n'
 #         )
 
-def write_definitions(output, values):
+def write_definitions(output, values, indent='    '):
     for key, value in values.items():
         params = get_params(value)
 
-        line = f'    \\def\\{key}{params}{{{value}}}%\n'
+        line = f'{indent}\\def\\{key}{params}{{{value}}}%\n'
 
         # چون این خط داخل بدنهٔ \uper@captions قرار می‌گیرد،
         # همهٔ #ها باید دوبرابر شوند.
@@ -34,10 +34,10 @@ def write_definitions(output, values):
         output.write(line)
 
 
-def write_translations(output, values):
+def write_translations(output, values, indent='    '):
     for key, value in values.items():
         line = (
-            f'    \\deftranslation[to=Persian]'
+            f'{indent}\\deftranslation[to=Persian]'
             f'{{{key}}}{{{value}}}%\n'
         )
 
@@ -68,7 +68,7 @@ def generate_def(output_path=None):
 
         # Copyright and license
         f.write(
-            '% UniPersian translations for LaTeX captions and package/class names.\n'
+            '% unipersian-captions.def: Persian captions and package/class names.\n'
             '%\n'
             '% The translation data in this file were derived from XePersian, Babel,\n'
             '% and Polyglossia as distributed with TeX Live 2026.\n'
@@ -90,6 +90,7 @@ def generate_def(output_path=None):
             '% https://www.latex-project.org/lppl/\n'
             '% and version 1.3c or later is part of all distributions of LaTeX\n'
             '% version 2008 or later.\n'
+            '% This work is provided without warranty.\n'
             '%\n'
             '% This work is "maintained" by Amer Amikhteh.\n'
             '%\n'
@@ -101,7 +102,7 @@ def generate_def(output_path=None):
         f.write(
             '\n\n\n'
             '\\ProvidesFile{unipersian-captions.def}\n'
-            '[2026/09/06 v0.2.0 Persian translations for LaTeX captions '
+            '[2026/12/04 v0.1.1 Persian translations for LaTeX captions '
             'and package/class names]\n'
             '\n'
             '\\makeatletter\n'
@@ -115,8 +116,6 @@ def generate_def(output_path=None):
                 f,
                 config['document']
             )
-
-            f.write('\n')
 
         # Package, class, and translator definitions
         for section in config.sections():
@@ -137,7 +136,7 @@ def generate_def(output_path=None):
                         f'{{{key}}}{{{value}}}%\n'
                     )
 
-                f.write('    }{}%\n\n')
+                f.write('    }{}%\n')
                 continue
 
             if section.startswith('class:'):
@@ -154,15 +153,17 @@ def generate_def(output_path=None):
 
                     write_translations(
                         f,
-                        config[section]
+                        config[section],
+                        indent='        '
                     )
                 else:
                     write_definitions(
                         f,
-                        config[section]
+                        config[section],
+                        indent='        '
                     )
 
-                f.write('    }{}%\n\n')
+                f.write('    }{}%\n')
                 continue
 
             f.write(
@@ -171,10 +172,11 @@ def generate_def(output_path=None):
 
             write_definitions(
                 f,
-                config[section]
+                config[section],
+                indent='        '
             )
 
-            f.write('    }{}%\n\n')
+            f.write('    }{}%\n')
 
         # End of macro and file
         f.write(

@@ -1,0 +1,40 @@
+% Compile with pdfLaTeX; define \UseShah before input to test the option.
+\documentclass{article}
+\year=2024 \month=3 \day=20
+\ifdefined\UseShah
+  \usepackage[shahanshahi]{unipersian}
+\else
+  \usepackage{unipersian}
+\fi
+\makeatletter
+\newcommand\checkdate[4]{%
+  \begingroup
+  \renewcommand\BabelDated[1]{%
+    \xdef\checkedday{\number##1}%
+    \xdef\checkedmonth{\uper@date@month}\number##1}%
+  \renewcommand\BabelDatey[1]{\xdef\checkedyear{\number##1}\number##1}%
+  #1%
+  \ifnum\checkedday=#2\relax\else\errmessage{Incorrect date day}\fi
+  \ifnum\checkedmonth=#3\relax\else\errmessage{Incorrect date month}\fi
+  \ifnum\checkedyear=#4\relax\else\errmessage{Incorrect date year}\fi
+  \endgroup
+}
+\newcommand\checklanguage[1]{%
+  \bbl@ifsamestring{\languagename}{#1}{}{\errmessage{Date changed the language}}}
+\makeatother
+\begin{document}
+\selectlanguage{english}
+\checkdate{\persiantoday}{1}{1}{1403}\par
+\checklanguage{english}
+\checkdate{\shahtoday}{1}{1}{2583}\par
+\year=2025 \month=3 \day=20
+\checkdate{\persiantoday}{30}{12}{1403}\par
+\checkdate{\shahtoday}{30}{12}{2583}\par
+\ifnum\persianyear=1403\else\errmessage{Date register changed}\fi
+\ifnum\persianmonth=1\else\errmessage{Date register changed}\fi
+\ifnum\persianday=1\else\errmessage{Date register changed}\fi
+\selectlanguage{farsi}
+\checkdate{\persiantoday}{30}{12}{1403}\par
+\checklanguage{farsi}
+\ifdefined\UseShah\checkdate{\today}{30}{12}{2583}\fi
+\end{document}

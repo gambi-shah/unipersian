@@ -1,0 +1,224 @@
+% unipersian-localize.def: Persian command and environment aliases.
+%
+% This file is part of the UniPersian package.
+%
+% Copyright (C) 2026 Amer Amikhteh.
+% Font and graphics key aliases and the delimiter scanner are adapted from
+% XePersian, copyright (c) 2008--2026 Vafa Khalighi and (c) 2018--2020
+% bidi-tex GitHub Organization.
+%
+% Distributed and modifiable under the LaTeX Project Public License,
+% version 1.3c or later: https://www.latex-project.org/lppl/
+% This work is provided without warranty.
+%
+% This work has the LPPL maintenance status "maintained".
+% The current maintainer is Amer Amikhteh.
+
+
+\ProvidesFile{unipersian-localize.def}[2026/12/04 v1.0.0 Persian localization]
+
+% Persian command names may contain a zero-width non-joiner.
+\makezwnjletter
+\input{unipersian-localize-table.def}
+% Exceptions in XePersian's command table: \par may be redefined later.
+\ExplSyntaxOn
+\cs_new:cpn {بند} {\use:c {par}}
+\cs_new_eq:cc {خط‌پر} {hline}
+\ExplSyntaxOff
+% Persian font feature aliases and verbatim environment.
+\aliasfontfeature{ExternalLocation}{مکان‌خارجی}
+\aliasfontfeature{Path}{مسیر}
+\aliasfontfeature{Renderer}{تحویل‌دهنده}
+\aliasfontfeature{BoldFont}{قلم‌سیاه}
+\aliasfontfeature{Language}{زبان}
+\aliasfontfeature{Script}{خط}
+\aliasfontfeature{UprightFont}{قلم‌عمودی}
+\aliasfontfeature{ItalicFont}{قلم‌ایتالیک}
+\aliasfontfeature{BoldItalicFont}{قلم‌ایتالیک‌سیاه}
+\aliasfontfeature{SlantedFont}{قلم‌خوابیده}
+\aliasfontfeature{BoldSlantedFont}{قلم‌خوابیده‌سیاه}
+\aliasfontfeature{SmallCapsFont}{قلم‌کلاه‌کوچک}
+\aliasfontfeature{UprightFeatures}{ویژگی‌های‌قلم‌عمودی}
+\aliasfontfeature{BoldFeatures}{ویژگی‌های‌قلم‌سیاه}
+\aliasfontfeature{ItalicFeatures}{ویژگی‌های‌قلم‌ایتالیک}
+\aliasfontfeature{BoldItalicFeatures}{ویژگی‌های‌قلم‌ایتالیک‌سیاه}
+\aliasfontfeature{SlantedFeatures}{ویژگی‌های‌قلم‌خوابیده}
+\aliasfontfeature{BoldSlantedFeatures}{ویژگی‌های‌قلم‌خوابیده‌سیاه}
+\aliasfontfeature{SmallCapsFeatures}{ویژگی‌های‌قلم‌کلاه‌کوچک}
+\aliasfontfeature{SizeFeatures}{ویژگی‌های‌اندازه}
+\aliasfontfeature{Scale}{ضریب}
+\aliasfontfeature{WordSpace}{فضای‌کلمه}
+\aliasfontfeature{PunctuationSpace}{فضای‌نقطه‌گذاری}
+\aliasfontfeature{FontAdjustment}{تنظیم‌قلم}
+\aliasfontfeature{LetterSpace}{فضای‌حرف}
+\aliasfontfeature{HyphenChar}{نویسه‌تیره}
+\aliasfontfeature{Color}{رنگ}
+\aliasfontfeature{Opacity}{کدری}
+\aliasfontfeature{Mapping}{نگاشت}
+\aliasfontfeature{Weight}{سنگینی}
+\aliasfontfeature{Width}{پهنا}
+\aliasfontfeature{OpticalSize}{اندازه‌چشمی}
+\aliasfontfeature{FakeSlant}{خوابیده‌تقلبی}
+\aliasfontfeature{FakeStretch}{کشش‌تقلبی}
+\aliasfontfeature{FakeBold}{سیاه‌تقلبی}
+\aliasfontfeature{AutoFakeSlant}{خوابیده‌تقلبی‌خودکار}
+\aliasfontfeature{AutoFakeBold}{سیاه‌تقلبی‌خودکار}
+\aliasfontfeature{Ligatures}{دویاچندحرف‌متصل‌به‌هم}
+\aliasfontfeature{Alternate}{متناوب}
+\aliasfontfeature{Variant}{گوناگون}
+\aliasfontfeature{Variant}{مجموعه‌سبکی}
+\aliasfontfeature{CharacterVariant}{گوناگونی‌نویسه}
+\aliasfontfeature{Style}{سبک}
+\aliasfontfeature{Annotation}{یادداشت}
+\aliasfontfeature{RawFeature}{ویژگی‌های‌کال}
+\aliasfontfeature{CharacterWidth}{پهنای‌نویسه}
+\aliasfontfeature{Numbers}{ارقام}
+\aliasfontfeature{Contextuals}{متنی}
+\aliasfontfeature{Diacritics}{تفکیک‌کننده‌ها}
+\aliasfontfeature{Letters}{حروف}
+\aliasfontfeature{Kerning}{دوری}
+\aliasfontfeature{VerticalPosition}{موقعیت‌عمودی}
+\aliasfontfeature{Fractions}{کسر}
+\aliasfontfeatureoption{Language}{Default}{پیش‌فرض}
+\aliasfontfeatureoption{Language}{Persian}{پارسی}
+\aliasfontfeatureoption{Script}{Persian}{پارسی}
+\aliasfontfeatureoption{Script}{Latin}{لاتین}
+\aliasfontfeatureoption{Style}{MathScript}{اسکریپت‌ریاضی}
+\aliasfontfeatureoption{Style}{MathScriptScript}{اسکریپت‌اسکریپت‌ریاضی}
+
+\begingroup \catcode`|=0 \catcode`[=1 \catcode`]=2
+\catcode`\{=12 \catcode`\}=12 \catcode`\\=12
+|gdef|uper@verbatim@read#1\پایان{همانطورکه‌هست}[#1|پایان[همانطورکه‌هست]]
+|gdef|uper@verbatim@reads#1\پایان{همانطورکه‌هست*}[#1|پایان[همانطورکه‌هست*]]
+|endgroup
+\def\همانطورکه‌هست{\@verbatim\frenchspacing\@vobeyspaces\uper@verbatim@read}
+\def\endهمانطورکه‌هست{\if@newlist\leavevmode\fi\endtrivlist}
+\ExplSyntaxOn
+\cs_new:cpn {همانطورکه‌هست*}
+{\@verbatim \@setupverbvisiblespace \frenchspacing \@vobeyspaces \uper@verbatim@reads}
+\cs_new_eq:cc {endهمانطورکه‌هست*}{endهمانطورکه‌هست}
+\ExplSyntaxOff
+% Column specifiers and the inner alignment of boxes.
+\RequirePackage{array}
+\newcolumntype{چ}{l}
+\newcolumntype{ر}{r}
+\newcolumntype{و}{c}
+\newcolumntype{پ}{p}
+\newcolumntype{م}{m}
+\newcolumntype{ز}{b}
+\AddToHook{package/tabulary/after}{%
+  \newcolumntype{س}{C}%
+  \newcolumntype{ف}{L}%
+  \newcolumntype{ا}{R}%
+  \newcolumntype{ت}{J}%
+}
+\let\bm@و\bm@c
+\let\bm@چ\bm@l
+\let\bm@ر\bm@r
+\let\bm@ز\bm@b
+\let\bm@ب\bm@t
+\let\bm@ک\bm@s
+% The first optional argument controls the outer vertical alignment.
+\def\uper@position@top{ب}
+\def\uper@position@bottom{ز}
+\def\uper@position@center{و}
+\def\uper@position#1{%
+  \def\uper@position@value{#1}%
+  \ifx\uper@position@value\uper@position@top
+    \def\uper@position@value{t}%
+  \else\ifx\uper@position@value\uper@position@bottom
+      \def\uper@position@value{b}%
+    \else\ifx\uper@position@value\uper@position@center
+        \def\uper@position@value{c}%
+      \fi\fi\fi}
+% Translate the Persian float positions after LaTeX has sanitized the list.
+\ExplSyntaxOn
+\cs_new_protected:Npn \uper_localize_float_positions:
+{
+  \str_set:Nx \l_tmpa_str {\@fps}
+  \str_replace_all:Nnn \l_tmpa_str {ا}{h}
+  \str_replace_all:Nnn \l_tmpa_str {ب}{t}
+  \str_replace_all:Nnn \l_tmpa_str {ز}{b}
+  \str_replace_all:Nnn \l_tmpa_str {ص}{p}
+  \cs_set:Npx \@fps {\str_use:N \l_tmpa_str}
+}
+\cs_new_eq:NN \uper@localize@floatpositions \uper_localize_float_positions:
+\ExplSyntaxOff
+\def\uper@localize@floatH#1[آ]{\@float@HH{#1}[H]}
+\AtBeginDocument{%
+\let\uper@original@iiiparbox\@iiiparbox
+\long\def\@iiiparbox#1#2[#3]#4#5{%
+  \uper@position{#1}%
+  \expandafter\uper@original@iiiparbox\expandafter{\uper@position@value}{#2}[#3]{#4}{#5}}%
+\let\uper@original@iiiminipage\@iiiminipage
+\def\@iiiminipage#1#2[#3]#4{%
+  \uper@position{#1}%
+  \expandafter\uper@original@iiiminipage\expandafter{\uper@position@value}{#2}[#3]{#4}}%
+\let\uper@original@array\@@array
+\def\@@array[#1]#2{%
+  \uper@position{#1}%
+  \expandafter\uper@original@array\expandafter[\uper@position@value]{#2}}%
+\@ifpackageloaded{float}{%
+\patchcmd\@float@Hx{\@onelevel@sanitize\@fps}%
+{\@onelevel@sanitize\@fps\uper@localize@floatpositions}{}%
+{\PackageWarning{unipersian}{Could not localize float positions}}%
+\let\uper@localize@xfloat\@xfloat
+\def\@xfloat#1[{\@ifnextchar{آ}%
+{\uper@localize@floatH{#1}[}{\uper@localize@xfloat{#1}[}}%
+}{%
+  \patchcmd\@xfloat{\@onelevel@sanitize\@fps}%
+  {\@onelevel@sanitize\@fps\uper@localize@floatpositions}{}%
+  {\PackageWarning{unipersian}{Could not localize float positions}}%
+}%
+}
+% Define the graphicx keys only after graphicx has loaded.
+\def\uper@localize@graphicx{%
+  \def\uper@alias@key##1##2##3{%
+    \expandafter\let\csname KV@##1@##2\expandafter\endcsname\csname KV@##1@##3\endcsname
+    \expandafter\let\csname KV@##1@##2@default\expandafter\endcsname\csname KV@##1@##3@default\endcsname
+  }
+  \uper@alias@key{Gin}{پیش‌نویس}{draft}
+  \uper@alias@key{Gin}{مبدا}{origin}
+  \uper@alias@key{Grot}{مبدا}{origin}
+  \uper@alias@key{Gin}{بی‌اضافه}{clip}
+  \uper@alias@key{Gin}{حفظ‌تناسب}{keepaspectratio}
+  \uper@alias@key{Gin}{پهنای‌طبیعی}{natwidth}
+  \uper@alias@key{Gin}{بلندای‌طبیعی}{natheight}
+  \uper@alias@key{Gin}{مختصات}{bb}
+  \uper@alias@key{Gin}{محدوده‌نمایش}{viewport}
+  \uper@alias@key{Gin}{حذف‌اطراف}{trim}
+  \uper@alias@key{Gin}{زاویه}{angle}
+  \uper@alias@key{Gin}{پهنا}{width}
+  \uper@alias@key{Gin}{بلندا}{height}
+  \uper@alias@key{Gin}{بلندای‌کل}{totalheight}
+  \uper@alias@key{Gin}{ضریب}{scale}
+  \uper@alias@key{Gin}{نوع}{type}
+  \uper@alias@key{Gin}{پسوند}{ext}
+  \uper@alias@key{Gin}{خواندنی}{read}
+  \uper@alias@key{Gin}{فرمان}{command}
+  \uper@alias@key{Grot}{طول}{x}
+  \uper@alias@key{Grot}{عرض}{y}
+  \uper@alias@key{Grot}{واحد}{units}
+  \define@key{Grot}{origin}[c]{%
+    \@tfor\@tempa:=##1\do{%
+      \if l\@tempa \Grot@x\z@\else
+        \if چ\@tempa \Grot@x\z@\else
+          \if r\@tempa \Grot@x\width\else
+            \if ر\@tempa \Grot@x\width\else
+              \if t\@tempa \Grot@y\height\else
+                \if ب\@tempa \Grot@y\height\else
+                  \if b\@tempa \Grot@y-\depth\else
+                    \if ز\@tempa \Grot@y-\depth\else
+                      \if B\@tempa \Grot@y\z@\else
+                        \if ک\@tempa \Grot@y\z@\fi\fi\fi\fi\fi\fi\fi\fi\fi\fi}}
+  \uper@alias@key{Grot}{مبدا}{origin}
+  % graphicx names its Boolean setters from the supplied value.
+  \@for\uper@boolean:=draft,clip,iso,interpolate,artifact\do{%
+    \expandafter\let\csname Gin@\uper@boolean درست\expandafter\endcsname
+    \csname Gin@\uper@boolean true\endcsname
+    \expandafter\let\csname Gin@\uper@boolean نادرست\expandafter\endcsname
+    \csname Gin@\uper@boolean false\endcsname
+  }
+}
+\AddToHook{package/graphicx/after}{\uper@localize@graphicx}
+\endinput

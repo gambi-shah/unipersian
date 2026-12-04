@@ -1,4 +1,4 @@
-% UniPersian translations for LaTeX captions and package/class names.
+% unipersian-captions.def: Persian captions and package/class names.
 %
 % The translation data in this file were derived from XePersian, Babel,
 % and Polyglossia as distributed with TeX Live 2026.
@@ -20,6 +20,7 @@
 % https://www.latex-project.org/lppl/
 % and version 1.3c or later is part of all distributions of LaTeX
 % version 2008 or later.
+% This work is provided without warranty.
 %
 % This work is "maintained" by Amer Amikhteh.
 %
@@ -29,7 +30,7 @@
 
 
 \ProvidesFile{unipersian-captions.def}
-[2026/09/08 v0.1.0 Persian translations for LaTeX captions and package/class names]
+[2026/12/04 v0.1.1 Persian translations for LaTeX captions and package/class names]
 
 \makeatletter
 \def\uper@captions{%
@@ -55,26 +56,21 @@
     \def\refname{منابع}%
     \def\seename{ببینید}%
     \def\tablename{جدول}%
-
     \IfPackageLoadedTF{algorithm}{%
         \def\ALG@name{الگوریتم}%
         \def\ALGS@name{الگوریتم‌ها}%
         \def\listalgorithmname{فهرست \ALGS@name}%
     }{}%
-
     \IfPackageLoadedTF{algorithmic}{%
         \def\algorithmicensure{\textbf{خروجی:}}%
         \def\algorithmicrequire{\textbf{ورودی:}}%
     }{}%
-
     \IfPackageLoadedTF{backref}{%
         \def\backrefpagesname{صفحات}%
     }{}%
-
     \IfPackageLoadedTF{bidimoderncv}{%
         \def\refname{تألیفات}%
     }{}%
-
     \IfPackageLoadedTF{fancyref}{%
         \def\Frefenumname{مورد}%
         \def\Frefeqname{معادله}%
@@ -83,11 +79,6 @@
         \def\Frefsecname{قسمت}%
         \def\Frefseename{ببینید}%
     }{}%
-
-    \IfPackageLoadedTF{framed}{%
-        \def\LastFrameCommand{ادامه}%
-    }{}%
-
     \IfPackageLoadedTF{hyperref}{%
         \def\appendixautorefname{پیوست}%
         \def\chapterautorefname{فصل}%
@@ -106,12 +97,10 @@
         \def\tableautorefname{جدول}%
         \def\theoremautorefname{قضیه}%
     }{}%
-
     \IfPackageLoadedTF{listings}{%
         \def\lstlistingname{کد}%
         \def\lstlistlistingname{فهرست کدها}%
     }{}%
-
     \IfPackageLoadedTF{minitoc}{%
         \def\mlftitle{شکل‌ها}%
         \def\mlttitle{جدول‌ها}%
@@ -123,7 +112,6 @@
         \def\slttitle{جدول‌ها}%
         \def\stctitle{عناوین}%
     }{}%
-
     \IfPackageLoadedTF{tocloft}{%
         \def\cftchapname{فصل}%
         \def\cftfigname{شکل}%
@@ -136,7 +124,6 @@
         \def\cftsubtabname{زیرجدول}%
         \def\cfttabname{جدول}%
     }{}%
-
     \IfPackageLoadedTF{varioref}{%
         \def\reftextafter{در صفحه \reftextvario{بعد}{بعد}}%
         \def\reftextbefore{در صفحه \reftextvario{قبل}{قبل}}%
@@ -147,7 +134,6 @@
         \def\reftextlabelrange##1##2{\ref{##1} تا~\ref{##2}}%
         \def\reftextpagerange##1##2{در صفحه‌های ~\pageref{##1}--\pageref{##2}}%
     }{}%
-
     \IfClassLoadedTF{beamer}{%
         \languagepath{Persian}%
         \deftranslation[to=Persian]{Corollary}{نتیجه}%
@@ -166,7 +152,6 @@
         \deftranslation[to=Persian]{When?}{زمان}%
         \deftranslation[to=Persian]{Who?}{ارائه‌دهنده}%
     }{}%
-
 }%
 \makeatother
 

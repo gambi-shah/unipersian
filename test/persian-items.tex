@@ -1,0 +1,32 @@
+% Compile with pdfLaTeX, XeLaTeX and LuaLaTeX.
+\documentclass{article}
+\usepackage{iftex}
+\usepackage{unipersian}
+\makeatletter
+\newcommand\checkpersian{%
+  \bbl@ifsamestring{\languagename}{\uper@name@persian}{}%
+    {\errmessage{Expected Persian language}}}
+\newcommand\checkenglish{%
+  \bbl@ifsamestring{\languagename}{english}{}%
+    {\errmessage{Expected English language}}}
+\makeatother
+\begin{document}
+\selectlanguage{english}
+English before.
+\begin{persian}
+\checkpersian
+پاراگراف اول.\par پاراگراف دوم.
+\end{persian}
+\checkenglish
+\begin{itemize}
+  \item English
+  \begin{persianitems}
+    \checkpersian\item فارسی
+    \begin{enumerate}\item فهرست تو در تو\end{enumerate}
+  \end{persianitems}
+  \checkenglish
+  \begin{parsiitems}\checkpersian\item فارسی\end{parsiitems}
+  \checkenglish
+  \item English after.
+\end{itemize}
+\end{document}

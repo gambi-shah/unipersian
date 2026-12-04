@@ -1,664 +1,1332 @@
 % !TeX program = lualatex
-\documentclass{article}
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[margin=25mm,footskip=13mm]{geometry}
 
 \usepackage{booktabs,tabularx}
 \usepackage{graphicx}
 \usepackage{needspace}
 \usepackage{docref}
-\directlua{dofile(kpse.find_file("build-doc.lua"))}
 \usepackage{listings}
-\usepackage[section]{minted}
+\usepackage{minted}
 \usepackage[svgnames]{xcolor}
+\usepackage{tikz}
+\definecolor{UPInk}{HTML}{171D36}
+\definecolor{UPTeal}{HTML}{16665E}
+\definecolor{UPMint}{HTML}{9FF0C8}
+\definecolor{UPPaper}{HTML}{F3F2EB}
+\definecolor{UPCode}{HTML}{F0F4F3}
+\definecolor{UPCodeEdge}{HTML}{829F98}
+\definecolor{UPShell}{HTML}{FCF5E8}
+\definecolor{UPShellEdge}{HTML}{B99B68}
+\definecolor{UPOutput}{HTML}{F1F2F8}
+\definecolor{UPOutputEdge}{HTML}{959BB6}
+\definecolor{UPExternalLink}{HTML}{873C56}
+\definecolor{UPLink}{HTML}{2F4C7A}
 
-\setminted{
-    escapeinside=||,
-    breaklines=true,
-    % breakanywhere=true,
-    fontsize=\small
-}
-
-\setminted[latex]{bgcolor=Gold, bgcolorpadding=0.5em}
-\setminted[bash]{bgcolor=Gainsboro}
-\setminted[text]{bgcolor=Ivory}
-
+\usepackage{multicol}
 
 \usepackage{hyperref}
 \hypersetup{
-colorlinks=true,
-linkcolor=blue,
-urlcolor=blue
+    colorlinks=true,
+    linkcolor=UPTeal,
+    urlcolor=UPLink,
+    filecolor=UPExternalLink,
+    pdftitle={راهنمای بستهٔ یونی‌پرشین (UniPersian)},
+    pdfauthor={عامر آمیخته},
+    pdfsubject={حروف‌چینی فارسی در لاتک}
 }
 \pdfstringdefDisableCommands{%
-\def\XeTeX{XeTeX}%
-\def\PdfTeX{pdfTeX}%
-\def\LuaTeX{LuaTeX}%
-\def\code#1{#1}%
-\def\lr#1{#1}%
+    \def\XeTeX{XeTeX}%
+    \def\pdfTeX{pdfTeX}%
+    \def\LuaTeX{LuaTeX}%
+    \def\code#1{#1}%
+    \def\lr#1{#1}%
 }
-\usepackage%[fontcache=false]
-{unipersian}
+\usepackage{unipersian}
+\babelfont{rm}{HM XNiloofar}
+\babelfont{sf}{HM XNiloofar}
+\babelfont{tt}[BoldFont={Vazir Code}]{Vazir Code}
+
 \settextfont{HM XNiloofar}
+\setpersianmonofont[BoldFont={Vazir Code}]{Vazir Code}
 \setlatintextfont{Times New Roman}
 \setlatinmonofont{JetBrains Mono}
-\setpersianmonofont[BoldFont={Vazir Code},ItalicFont={Vazir Code}]{Vazir Code}
+\setmathdigitfont{HM XNiloofar}
+
+\DefaultMathDigits
+\usepackage{pkgmeta}
 
 \newcommand{\code}[1]{\lr{\texttt{\small #1}}}
-
+\newcommand{\commandname}[1]{\code{\textbackslash#1}}
+\newcommand*\UPm[1]{\{#1\}}
+\newcommand*\UPo[1]{[#1]}
+\newcommand*\UPDescribeLine[2]{%
+    \noindent\hfill\lr{\ttfamily\color{UPTeal}\underline{\strut#1{\color{UPInk}#2}}}\par\nobreak}
+\newcommand*\UPDescribe[2]{%
+    \par\Needspace{4\baselineskip}\vspace{1.2ex}\UPDescribeLine{\string#1}{#2}\vspace{.4ex}}
+\newcommand*\UPDescribePersian[2]{%
+    \par\Needspace{4\baselineskip}\vspace{1.2ex}%
+    \noindent\hfill\hbox dir TLT{\ttfamily\color{UPTeal}%
+        \underline{\hbox dir TLT{\strut\textbackslash\hbox dir TRT{#1}%
+            \hbox dir TLT{\color{UPInk}#2}}}}\par\nobreak\vspace{.4ex}}
+\newcommand*\UPDescribeCommandCell[2]{%
+    \lr{\small\ttfamily\color{UPTeal}\underline{\strut\string#1{\color{UPInk}#2}}}}
+\newcommand*\UPDescribeOptionCell[2]{%
+    \lr{\small\ttfamily\color{UPTeal}\underline{\strut#1{\color{UPInk}#2}}}}
+\newcolumntype{U}{>{\raggedright\arraybackslash}X}
+\newcolumntype{V}{>{\raggedleft\arraybackslash}X}
+\ExplSyntaxOn
+\cs_new_protected:Npn \UPStartSignatures #1
+{
+    \tl_set:Nn \l_tmpa_tl {#1}
+    \tl_replace_all:Nnn \l_tmpa_tl {l} {U}
+    \tl_replace_all:Nnn \l_tmpa_tl {r} {V}
+    \exp_args:NV \UPStartSignaturesTable \l_tmpa_tl
+}
+\cs_new_protected:Npn \UPStartSignaturesTable #1
+{ \tabularx{\linewidth}{@{}#1@{}} }
+\ExplSyntaxOff
+\newenvironment{UPSignatures}[1]{%
+    \par\Needspace{6\baselineskip}\vspace{1.2ex}\noindent
+    \LR\bgroup\UPStartSignatures{#1}%
+}{\endtabularx\egroup\par\nobreak\vspace{.4ex}}
+\newcommand*\UPDescribeOption[2]{%
+    \par\Needspace{4\baselineskip}\vspace{1.2ex}\UPDescribeLine{#1}{#2}\vspace{.4ex}}
+\newcommand*\UPDescribeEnv[1]{%
+    \par\Needspace{4\baselineskip}\vspace{1.2ex}%
+    \UPDescribeLine{\string\begin\{#1\}}{\quad...\quad\textcolor{UPTeal}{\string\end\{#1\}}}\vspace{.4ex}}
 
 % Keep page numbers Persian and in numeric order, even during code output.
 \makeatletter
 \renewcommand{\ps@plain}{%
-\let\@mkboth\@gobbletwo
-\let\@oddhead\@empty
-\let\@evenhead\@empty
-\def\@oddfoot{\hfil
-    \foreignlanguage{persian}{\LR{\number\value{page}}}\hfil}%
-\let\@evenfoot\@oddfoot
+    \let\@mkboth\@gobbletwo
+    \let\@oddhead\@empty
+    \let\@evenhead\@empty
+    \def\@oddfoot{\hfil
+        \foreignlanguage{persian}{\LR{\number\value{page}}}\hfil}%
+    \let\@evenfoot\@oddfoot
 }
 \makeatother
 \pagestyle{plain}
 
-\title{بسته \code{UniPersian}}
-\author{عامر آمیخته}
+\usemintedstyle{friendly}
+\setminted{fontsize=\small,breaklines,autogobble=true,baselinestretch=1,
+    frame=single,framerule=.45pt,framesep=1.6mm,bgcolor=UPCode,
+    bgcolorpadding=1.6mm,rulecolor=\color{UPCodeEdge}}
 
-\usepackage{pkgmeta}
+\setminted[bash]{bgcolor=UPShell,rulecolor=\color{UPShellEdge}}
+\setminted[text]{bgcolor=UPOutput,rulecolor=\color{UPOutputEdge}}
+\newenvironment{UPExample}[2][]{%
+    \VerbatimEnvironment
+    \setlength{\topsep}{0pt}%
+    \begin{minted}[#1]{#2}%
+    }{\end{minted}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}%
+    {-2.9ex plus -.6ex minus -.2ex}{1.1ex plus .2ex}%
+    {\sffamily\bfseries\Large\color{UPInk}}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}%
+    {-2.3ex plus -.5ex minus -.2ex}{.8ex plus .2ex}%
+    {\sffamily\bfseries\large\color{UPTeal}}}
+\newcommand*\UPManualContents{%
+    \pdfbookmark[1]{\contentsname}{up-manual-contents}%
+    \section*{\contentsname}%
+    \begingroup
+    \small
+    \setlength{\columnsep}{8mm}%
+    \setlength{\columnseprule}{.25pt}%
+    \begin{multicols}{2}
+        \@starttoc{toc}%
+    \end{multicols}%
+    \endgroup
+}
+\makeatother
+\DocRefPDF{babel}{babel.pdf}[https://mirrors.ctan.org/macros/latex/required/babel/base/babel.pdf]
+\DocRefBookmark{babel}{options}{Package options}
+\DocRefBookmark{babel}{provide}{Creating a language}
+\DocRefBookmark{babel}{fonts}{Fonts in Unicode engines}
+\DocRefBookmark{babel}{selectors}{Basic language selectors}
+\DocRefBookmark{babel}{aux-selectors}{Auxiliary language selectors}
+\DocRefBookmark{babel}{dates}{Dates}
+\DocRefPDF{babelbidi}{babelbidi.pdf}[https://mirrors.ctan.org/macros/latex/contrib/babelbidi/doc/babelbidi.pdf]
+\DocRefBookmark{babelbidi}{sec:loading}{Loading}
+\DocRefBookmark{babelbidi}{sec:loading-package-options}{Package Options}
+\DocRefBookmark{babelbidi}{sec:language-aliases}{Command and Environment Aliases}
+\DocRefBookmark{babelbidi}{sec:font-selection}{Font Selection}
+\DocRefBookmark{babelbidi}{sec:font-fallback}{Font Fallback}
+\DocRefBookmark{babelbidi}{sec:inline-direction}{Inline Text}
+\DocRefBookmark{babelbidi}{sec:paragraph-direction}{Paragraphs and Blocks}
+\DocRefBookmark{babelbidi}{sec:language-commands}{Language Commands}
+\DocRefBookmark{babelbidi}{sec:language-environments}{Language Environments}
+\DocRefBookmark{babelbidi}{sec:footnote-direction}{Footnote Direction}
+\DocRefBookmark{babelbidi}{sec:minted}{Minted Package}
+\DocRefBookmark{babelbidi}{sec:lualatex-patches}{LuaLaTeX Patches}
+\DocRefBookmark{babelbidi}{sec:engine-logos}{Engine Logos}
+
+\DocRefPDF{fontspec}{fontspec.pdf}[https://mirrors.ctan.org/macros/unicodetex/latex/fontspec/fontspec.pdf]
+\DocRefBookmark{fontspec}{scale}{Scale}
+\DocRefBookmark{fontspec}{sec:bfitfonts}{More control over font shape selection}
+\DocRefPDF{xepersian}{xepersian-doc.pdf}[https://mirrors.ctan.org/macros/unicodetex/latex/xepersian/xepersian-doc.pdf]
+\DocRefBookmark{xepersian}{localize}{localize Option}
+\DocRefBookmark{xepersian}{localize-graphicx}{Localizations of the keys and key values of graphicx package}
+\DocRefBookmark{xepersian}{localize-fonts}{Localizations of font features and font feature options}
+\DocRefBookmark{fontspec}{sec:ot-feat}{OpenType font features}
+\ExplSyntaxOn
+\NewDocumentCommand{\UPManualVersion}{m}
+  {
+    \str_if_eq:nnTF {#1}{xepersian}
+      {نسخهٔ~\lr{\xepersianversion}؛~تاریخ~\lr{\xepersiandate}}
+      {نسخهٔ~\lr{\pkgmeta[version]{#1}}}
+  }
+\ExplSyntaxOff
 \NewDocumentCommand{\manualref}{m m}{%
-    \docref{#1}{#2}\footnote{%
-        \code{#1}، نسخهٔ \lr{\pkgmeta[version]{#1}}؛
+    \docref{#1}{#2}%
+    \footnote{\code{#1}، \UPManualVersion{#1}؛
         صفحهٔ \docpageref*{#1}{#2}؛
         «\lr{\docnameref*{#1}{#2}}».}%
 }
-\date{%
-\localedate[calendar=persian,convert]
-{\pkgmeta[year]{unipersian}}
-{\pkgmeta[month]{unipersian}}
-{\pkgmeta[day]{unipersian}}\\[2pt]
-نسخهٔ \lr{\pkgmeta[version]{unipersian}}
-}
 
-\def\XeTeX{%
-\leavevmode
-\hbox{%
-    X%
-    \lower.5ex\hbox{%
-        \kern-.125em
-        \scalebox{-1}[1]{E}%
-    }%
-    \kern-.0900em
-    \TeX
-}%
-}
-
-\def\PdfTeX{%
-\leavevmode
-\hbox{%
-    P%
-    \kern-.18em
-    \raise-.42ex\hbox{\scriptsize Df}%
-    \kern-.08em
-    \TeX
-}%
-}
-
-\def\LuaTeX{%
-\leavevmode
-\hbox{%
-    L%
-    \kern-.16em
-    \raise.28ex\hbox{\scriptsize Ua}%
-    \kern-.16em
-    \TeX
-}%
-}
+\input{unipersian-cover.def}
 
 \begin{document}
-\emergencystretch=3em
-\maketitle
+    \UniPersianCover
+    \ifdefined\UniPersianCoverOnly\expandafter\enddocument\fi
+    \emergencystretch=3em
 
-\begin{abstract}
-\code{UniPersian}
- بسته‌ای برای حروف‌چینی زبان فارسی در \LaTeX{} است که از
- \code{BabelBidi} (مبتنی بر \code{Babel}) بهره می‌گیرد.
-    فارسی
-    می‌تواند زبان اصلی یا دوم سند باشد. بسته تنظیم قلم‌های فارسی و
-    لاتین، عنوان‌های فارسی و شیوه‌های شماره‌گذاری را فراهم می‌کند.
-    \LuaTeX{} موتور توصیه‌شده است؛ \XeTeX{} نیز پشتیبانی می‌شود و
-    پشتیبانی از \PdfTeX{} به امکانات پایه محدود است. 
-این راهنما بسته را معرفی می‌کند و کار با آن را توضیح می‌دهد؛
-برای کاربردهای معمول، آشنایی قبلی با
+    \begin{abstract}
+        \code{Babel} زیرساخت چندزبانهٔ \LaTeX است و حدود ۳۰۰ زبان را
+        با درجات متفاوتی از پشتیبانی، در قالب حدود ۴۵ خط نوشتاری پوشش می‌دهد.
+        امکانات بومی‌سازی آن، بسته به زبان، از قواعد جداسازی واژه‌ها و
+        فاصله‌گذاری گرفته تا ترجمهٔ عنوان‌ها، قالب تاریخ و شماره‌گذاری
+        را در بر می‌گیرد. این بسته امکان استفاده از فارسی را نیز، چه
+        به‌عنوان زبان اصلی سند و چه در کنار زبان‌های دیگر، فراهم می‌کند
+        و پشتیبانی پایه از حروف‌چینی دوجهته را در اختیار می‌گذارد.
+        \code{BabelBidi} این پشتیبانی را با اصلاح رفتارهای وابسته به جهت
+        و فراهم‌کردن رابط‌هایی برای تعیین جهت متن، مدیریت چیدمان اجزای
+        سند، از جمله جعبه‌ها، پانویس‌ها، فهرست‌ها، کتاب‌نامه‌ها،
+        یادداشت‌های حاشیه‌ای و ستون‌ها، و نیز انتخاب زبان و پیکربندی
+        قلم گسترش می‌دهد. همچنین اصلاحات سازگاری هدفمندی برای بسته‌های
+        پرکاربرد فراهم می‌کند.
+
+       \code{UniPersian}
+       بسته‌ای برای حروف‌چینی زبان فارسی در
+       \LaTeX
+       بر پایهٔ این زیرساخت است و تنظیمات و امکانات ویژهٔ
+       فارسی را به آن می‌افزاید.
+         این امکانات شامل رابط‌هایی برای تنظیم
+        مستقل قلم‌های فارسی، مجموعه‌ای از نام‌های مستعار فارسی برای
+        فرمان‌ها و محیط‌های \LaTeX، ترجمهٔ عنوان‌ها و اصطلاحات،
+        شیوه‌های گوناگون نمایش رقم‌ها و شماره‌گذاری، و امکانات تکمیلی
+        تاریخ‌نویسی است.
+        \LuaTeX موتور توصیه‌شده است؛ \XeTeX نیز پشتیبانی می‌شود و
+        پشتیبانی از \pdfTeX به امکانات پایه محدود است.
+        این راهنما بسته را معرفی می‌کند و کار با آن را توضیح می‌دهد؛
+        برای کاربردهای معمول، آشنایی قبلی با
+        \code{BabelBidi} و \code{Babel} لازم نیست.
+    \end{abstract}
+
+    \UPManualContents
+    \clearpage
+
+    \section{مقدمه}
+    \label{sec:intro}
+    
+\code{UniPersian} با هدف فراهم‌کردن امکان حروف‌چینی فارسی در
+\LuaTeX و عرضهٔ جایگزینی مدرن برای \XePersian{} پدید آمد.
+از آنجا که \XePersian از \LuaTeX پشتیبانی نمی‌کند، کاربران
+فارسی‌زبان نمی‌توانستند در حروف‌چینی فارسی از قابلیت‌های این موتور
+و زبان برنامه‌نویسی
+Lua\footnote{\lr{Lua}
+    زبانی برنامه‌نویسی سبک و قابل جاسازی است که در
+    \LuaTeX
+    برای پردازش و تغییر متن و توسعهٔ امکانات حروف‌چینی به کار می‌رود.}
+بهره بگیرند. در کنار این هدف، سازگاری رابط‌ها با \XePersian نیز
+از ابتدا در طراحی \code{UniPersian} مدنظر بود. اکنون همهٔ رابط‌های عمومی
+\XePersian با همان نام‌ها و کارکردهای متناظر در
+\code{UniPersian} در دسترس‌اند. به این ترتیب، کاربران آشنا با
+\XePersian می‌توانند بدون یادگیری دوبارهٔ این رابط‌ها از
+\code{UniPersian} استفاده کنند. البته این سازگاری به معنای
+یکسانی کامل رفتار دو بسته نیست و ممکن است نتایج حروف‌چینی،
+از جمله شکست سطرها و صفحه‌ها، متفاوت باشد.
+
+    انتخاب \code{Babel} به‌عنوان زیرساخت اصلی، تصمیم مهم دیگری
+    در طراحی پروژه بود. هدف صرفاً فراهم‌کردن امکانات فارسی در
+    موتوری دیگر نبود؛ بلکه قرار بود فارسی در چارچوب یک سامانهٔ
+    چندزبانه، در کنار زبان‌های دیگر و با بهره‌گیری از امکانات
+    آن‌ها، قابل استفاده باشد. این رویکرد امکان استفاده از فارسی
+    به‌عنوان زبان اصلی یا دوم سند و نیز مدیریت و حروف‌چینی
+    زبان‌های مختلف در یک سند را فراهم می‌کند.
+
+    در جریان توسعه، مشخص شد که تحقق این اهداف به امکاناتی
+    فراتر از پشتیبانی پایهٔ \code{Babel} نیاز دارد. بخشی از
+    قابلیت‌هایی که در بسته‌های زبان‌محور برای حروف‌چینی دوجهته
+    و مدیریت اجزای سند فراهم شده‌اند، باید به‌صورت عمومی و
+    مستقل از زبان خاص در دسترس قرار می‌گرفتند. این نیاز به
+    شکل‌گیری \code{BabelBidi} انجامید؛ بسته‌ای که پشتیبانی
+    دوجهتهٔ \code{Babel} را گسترش می‌دهد، رفتارهای وابسته به
+    جهت را اصلاح می‌کند و امکاناتی برای کنترل جنبه‌های مختلف
+    حروف‌چینی و پیکربندی زبان و قلم می‌افزاید. دامنهٔ این
+    قابلیت‌ها نه به تعیین جهت متن محدود است و نه به نیازهای
+    فارسی؛ آن‌ها در اسناد با زبان اصلی چپ‌به‌راست یا
+    راست‌به‌چپ و برای زبان‌های دیگر نیز کاربرد دارند.
+
+    به این ترتیب، \code{UniPersian} به پروژه‌ای فراتر از
+    بازآفرینی امکانات \XePersian تبدیل شده است. ترکیب
+    زیرساخت چندزبانهٔ \code{Babel}، قابلیت‌های گسترش‌یافتهٔ
+    \code{BabelBidi} و امکانات اختصاصی فارسی، زمینهٔ کاربردهایی
+    را فراهم می‌کند که به حروف‌چینی معمول فارسی محدود نیستند؛
+    از مدیریت خودکار زبان‌ها و استفادهٔ پیشرفته از زبان‌های
+    دیگر گرفته تا کاربردهای خاص با موتور \pdfTeX. این پروژه
+    همچنان در حال توسعه است و گسترش پشتیبانی به گونه‌های دیگر
+    فارسی، از جمله فارسی دری افغانستان، از مسیرهای آیندهٔ آن
+    به شمار می‌رود.
+
+    \section{نصب و ساخت نخستین سند}
+    \label{sec:start}
+
+    \subsection{نصب و انتخاب موتور}
+    \label{sec:install}
+
+    نسخهٔ رسمی بسته از آرشیو \code{CTAN} در دسترس است:
+    \begin{center}
+        \url{https://ctan.org/pkg/unipersian}
+    \end{center}
+
+    در ویندوز، لینوکس و مک، روش نصب به توزیع \TeX{} بستگی دارد.
+    در نصب مستقیم
+    \lr{\TeX{} Live}،
+    از جمله \code{MacTeX} در مک، بنویسید:
+    \begin{UPExample}{bash}
+        tlmgr install unipersian babelbidi
+    \end{UPExample}
+    در \code{MiKTeX}، دو بسته را از بخش \code{Packages} در
+    \code{MiKTeX Console} نصب کنید. برای
+    \lr{\TeX{} Live}
+    نصب‌شده از
+    مخازن لینوکس، از مدیر بستهٔ همان توزیع استفاده کنید. در نصب دستی،
+    فایل‌های دو بسته باید در مسیر جست‌وجوی \TeX{} باشند؛ نسخه‌های
+    توسعهٔ آن‌ها را نیز متناسب با یکدیگر نصب کنید.
+
+    \begin{center}
+        \begin{tabular}{@{}crr@{}}
+            \toprule
+            موتور    & فرمان اجرا      & وضعیت                  \\
+            \midrule
+            \LuaTeX  & \code{lualatex} & توصیه‌شده؛ با تنظیم خودکار زبان و قلم \\
+            \XeTeX   & \code{xelatex}  & پشتیبانی با قلم‌های یونیکد \\
+            \pdfTeX  & \code{pdflatex} & پشتیبانی پایه؛ با قلم‌های \code{LAE}/\code{LFE} \\
+            \bottomrule
+        \end{tabular}
+    \end{center}
+
+    موتور خودکار تشخیص داده می‌شود. برای شروع از \LuaLaTeX{} استفاده
+    کنید و یک قلم فارسی، مثلاً \code{Amiri}، نصب کنید. فهرست قلم‌های
+    پیش‌فرض و شیوهٔ انتخاب قلم در قسمت~\ref{sec:fonts} آمده است.
+    در \XeTeX، به‌دلیل استفاده از \code{bidi}، بهتر است
+    \code{unipersian} را پس از بسته‌های دیگر، به‌ویژه \code{hyperref}،
+    بارگذاری کنید. خود این راهنما، جدا از سندهای کاربر، تنها با
+    \LuaLaTeX{} ساخته می‌شود.
+
+    برای پیش‌نیازهای \pdfLaTeX{} و کدگذاری قلم زبان‌های دیگر،
+    قسمت~\ref{sec:other-languages} را ببینید.
+
+    \subsection{فارسی به‌عنوان زبان اول}
+
+    در حالت پیش‌فرض، فارسی زبان اصلی و انگلیسی زبان دوم سند است. نمونهٔ زیر
+    یک سند کامل است:
+
+    \begin{minted}[chardir={.r}]{latex}
+        \documentclass{article}
+        \usepackage{unipersian}
+
+        \begin{document}
+            سلام دنیا! این یک سند لاتک است.
+        \end{document}
+    \end{minted}
+
+    تنظیم قلم‌ها در قسمت~\ref{sec:fonts} توضیح داده شده است.
+
+    \subsection{فارسی به‌عنوان زبان دوم}
+    \label{sec:second-language}
+
+    برای سندی که زبان اصلی آن انگلیسی است، زبان اصلی را با یکی از دو روش
+    زیر تعیین کنید. برای انتخاب زبان اصلی دیگری، قسمت~\ref{sec:other-languages}
+    را ببینید.
+
+    \begin{enumerate}
+        \item
+        روش کلاسیک، با گزینهٔ \code{main} هنگام بارگذاری بسته:
+
+        \begin{minted}{latex}
+            \usepackage[main=english]{unipersian}
+        \end{minted}
+        \item
+        روش مدرن در \LuaTeX و \XeTeX، با
+        گزینه
+        \code{main}
+         در دستور
+         \verb|\babelprovide|
+       از \code{Babel}:
+
+        \begin{minted}{latex}
+            \usepackage{unipersian}
+            \babelprovide[main]{english}
+        \end{minted}
+    \end{enumerate}
+    روش دوم زبان اصلی را در \code{Babel} تغییر می‌دهد، اما تنظیمات وابسته
+    به زبان اصلی را که \code{UniPersian} هنگام بارگذاری انجام داده است،
+    از نو اعمال نمی‌کند.
+
+    تنظیم قلم و نوشتن عبارت‌ها و پاراگراف‌های فارسی در قسمت‌های
+    \ref{sec:language}
+    و
+    \ref{sec:fonts}
+    آمده است.
+
+    \subsection{نشان، نسخه و تاریخ انتشار زی‌پرشین}
+
+ \UPDescribe{\XePersian}{}
+این دستور نام بستهٔ \XePersian{} را به‌شکل نشان آن حروف‌چینی
+می‌کند. \verb|\XePersian| رابط مشترک دو بسته است: در \XeLaTeX{}
+همان کاربرد دستور هم‌نام در زی‌پرشین را دارد، بی‌آنکه نیازی به بارگذاری
+زی‌پرشین باشد. در \LuaLaTeX{} و \pdfLaTeX{} نیز در دسترس است.
+شیوهٔ نمایش نشان از تنظیم \code{logostyle} در
+قسمت
+\manualref{babelbidi}{sec:engine-logos}
+راهنمای
 \code{BabelBidi}
-و
-\code{Babel}
- لازم نیست.
+پیروی می‌کند.
 
-\end{abstract}
-
-
-\tableofcontents
-
-\section{مقدمه}
-
-هدف \code{UniPersian}، فراهم‌کردن حروف‌چینی فارسی با تمرکز بر
-\LuaTeX{} و زیرساخت چندزبانهٔ \code{Babel} است. رابط‌های پرکاربرد
-تا حد امکان برای کاربران \code{xepersian} آشنا هستند؛ بااین‌حال،
-سازگاری کامل همهٔ دستورها و یکسانی شکست سطر و صفحه تضمین نمی‌شود.
-
-\code{Babel} مدیریت زبان و قلم را بر عهده دارد و \code{BabelBidi}
-فرمان‌های جهت و اصلاح چیدمان دوجهته را فراهم می‌کند. هر دو با
-\code{UniPersian} خودکار بارگذاری می‌شوند. برای سند معمول فارسی،
-تنظیم جداگانهٔ آن‌ها لازم نیست؛ امکانات پیشرفته در راهنماهای اصلی
-این بسته‌ها توضیح داده شده‌اند.
-
-\section{دریافت و نصب}
-
-نسخهٔ رسمی بسته از آرشیو \code{CTAN} در دسترس است:
-\begin{center}
-    \url{https://ctan.org/pkg/unipersian}
-\end{center}
-
-در ویندوز، لینوکس و مک، روش نصب به توزیع \TeX{} بستگی دارد.
-در نصب مستقیم \TeX{} Live، از جمله \code{MacTeX} در مک، بنویسید:
-\begin{minted}{bash}
-    tlmgr install unipersian BabelBidi
-\end{minted}
-در \code{MiKTeX}، دو بسته را از بخش \code{Packages} در
-\code{MiKTeX Console} نصب کنید. برای \TeX{} Live نصب‌شده از
-مخازن لینوکس، از مدیر بستهٔ همان توزیع استفاده کنید. در نصب دستی،
-فایل‌های دو بسته باید در مسیر جست‌وجوی \TeX{} باشند؛ نسخه‌های
-توسعهٔ آن‌ها را نیز متناسب با یکدیگر نصب کنید.
-
-\section{موتورهای پشتیبانی‌شده}
-
-\begin{center}
-    \begin{tabular}{@{}crr@{}}
-        \toprule
-        موتور & فرمان اجرا & وضعیت \\
-        \midrule
-        \LuaTeX & \code{lualatex} & موتور اصلی و توصیه‌شده \\
-        \XeTeX & \code{xelatex} &پشتیبانی می‌شود \\
-        \PdfTeX & \code{pdflatex} &  پشتیبانی پایه‌ای \\
-        \bottomrule
-    \end{tabular}
-\end{center}
-
-موتور خودکار تشخیص داده می‌شود. خود این راهنما تنها با
-\LuaTeX
-قابل اجرا است. امکانات اختصاصی هر موتور در بخش
-مربوط مشخص شده‌اند. تشخیص خودکار زبان و قلم پشتیبان مخصوص
-\LuaTeX{} است. دستورهای قلم در \XeTeX{} هم کار می‌کنند، اما در
-\PdfTeX{} قابل استفاده نیستند.
+\begin{UPSignatures}{ll}
+    \UPDescribeCommandCell{\xepersianversion}{} &
+    \UPDescribeCommandCell{\xepersiandate}{}
+\end{UPSignatures}
+این دستورها، در صورت نصب زی‌پرشین و قابل خواندن بودن سربرگ آن،
+نسخه و تاریخ انتشار زی‌پرشین نصب‌شده را نشان می‌دهند؛
+زی‌پرشین بارگذاری نمی‌شود. اگر فایل آن پیدا نشود یا اطلاعات مورد نیاز
+در سربرگ نباشد، دستور مربوط پیامی دربارهٔ در دسترس نبودن اطلاعات
+نشان می‌دهد.
 
 
-\section{بارگذاری بسته}
-\label{sec:start}
+    \section{نوشتن متن چندزبانه}
+    \label{sec:language}
 
-در
- \LuaTeX،
- لازم نیست unipersian آخرین بستهٔ بارگذاری‌شده باشد. در
- \XeTeX
-بهتر است آن را پس از سایر بسته‌ها، به‌ویژه hyperref، بارگذاری کنید؛
-\begingroup
-\VerbatimFootnotes
-\footnote{سند
-زیر به دلیل استفاده از بستهٔ 
-\code{bidi}
-در
-\XeTeX
-خطا می‌دهد:
-\vspace{-0.5\baselineskip}
-\begin{minted}{latex}
-    \documentclass{article}
-    \usepackage{unipersian}
-    \usepackage{hyperref}
-    
-    \begin{document}
-        A\footnote{text}
-    \end{document}
-\end{minted}
-\vspace{-\baselineskip}
-اگر به جای
-\verb|unipersian|
-از
-\verb|bidi|
-هم استفاده کنید، خطا همان خواهد بود.
-}
-\endgroup
-ترتیب‌های اختصاصی توصیه‌شده برای بسته‌های دیگر نیز باید رعایت شوند.
+    \subsection{افزودن و انتخاب زبان‌های دیگر}
+    \label{sec:other-languages}
 
-\subsection{فارسی به‌عنوان زبان اول}
+    \code{UniPersian} فارسی و انگلیسی را آماده می‌کند و برای زبان‌های دیگر
+    از \code{Babel} استفاده می‌کند؛ آن را جداگانه بارگذاری نکنید. برای
+    تعیین زبانی دیگر به‌عنوان زبان اصلی، گزینهٔ \code{main} را هنگام
+    بارگذاری \code{UniPersian} بدهید؛ مثلاً \code{main=french}، با فرض
+    نصب پشتیبانی فرانسوی. فارسی همچنان در دسترس است.
 
-در حالت پیش‌فرض، فارسی زبان اصلی و انگلیسی زبان دوم سند است. نمونهٔ زیر
-یک سند کامل است:
+    در \LuaTeX و \XeTeX می‌توانید پس از بارگذاری بسته، زبان دیگری
+    را با دستور
+    \verb|\babelprovide|
+     و گزینهٔ \code{import} اضافه کنید،
+    بی‌آنکه زبان اصلی عوض شود. در صورت نیاز، قلم همان زبان را با
+    \verb|\babelfont| تعیین کنید. نمونهٔ زیر به قلم \code{FreeSerif} نیاز دارد:
+    \begin{UPExample}{latex}
+        \usepackage{unipersian}
+        \babelprovide[import]{greek}
+        \babelfont[greek]{rm}{FreeSerif}
+    \end{UPExample}
 
-\begin{minted}[chardir={.r}]{latex}
-    \documentclass{article}
-    \usepackage{unipersian}
-    
-    \begin{document}
-        سلام دنیا! این یک سند لاتک است.
-    \end{document}
-\end{minted}
+    جزئيات دستورهای
+    \verb|\babelprovide|
+    و
+     \verb|\babelfont|
+     را به ترتیب در قسمت‌های
+    \manualref{babel}{provide}
+    و
+    \manualref{babel}{fonts}
+    راهنمای \code{Babel}
+    ببینید.
+    \UPDescribeOption{encodings}{=\UPm{encodings}}
+    در \pdfTeX نام زبان را هنگام بارگذاری به‌صورت گزینه بدهید و اگر
+    به کدگذاری قلم دیگری نیاز است، آن را با \code{encodings} اضافه کنید.
+    برای نمونه، با نصب پشتیبانی زبان و قلم یونانی بنویسید:
+    \begin{UPExample}{latex}
+        \usepackage[greek,encodings={LGR}]{unipersian}
+    \end{UPExample}
+    در این نمونه \code{greek} زبان را فعال می‌کند و \code{LGR} فقط
+    کدگذاری قلم را می‌افزاید. گزینهٔ \code{encodings} کدگذاری ورودی را
+    عوض نمی‌کند و در \LuaTeX و \XeTeX اثری ندارد. در \pdfTeX،
+    ورودی \code{UTF-8} و کدگذاری‌های قلمِ \code{LAE}، \code{LFE} و
+    \code{T1} خودکار تنظیم می‌شوند؛ نیازی به بارگذاری جداگانهٔ
+    \code{inputenc} یا \code{fontenc} نیست. نصب \code{Arabi} برای
+    دسترسی به کدگذاری‌ها و قلم‌های فارسی لازم است.
 
-تنظیم قلم‌ها در قسمت~\ref{sec:fonts} توضیح داده شده است.
+    پس از افزودن زبان، عبارت کوتاه را با \verb|\foreignlanguage| بنویسید.
+    برای نمونه، در \LuaTeX و \XeTeX:
+    \begin{UPExample}[textlang=english]{latex}
+        \foreignlanguage{greek}{Ελληνικά}
+    \end{UPExample}
+    در نمونهٔ \pdfTeX، می‌توانید از نویسه‌گردانی \code{LGR} استفاده کنید:
+    \verb|\foreignlanguage{greek}{Ellhnik'a}|.
+    برای یک یا چند پاراگراف، از محیط \code{otherlanguage} استفاده کنید؛
+    با پایان محیط، زبان قبلی بازمی‌گردد.
+    جزئيات دستور
+    \verb|\foreignlanguage|
+    را در
+    \manualref{babel}{selectors}
+    و محیط
+    \code{otherlanguage}
+    را در
+    \manualref{babel}{aux-selectors}
+    راهنمای
+    \code{Babel}
+    ببینید.
 
-\subsection{فارسی به‌عنوان زبان دوم}
-\label{sec:second-language}
-
-برای سندی که زبان اصلی آن انگلیسی یا هر زبان دلخواه از زبان‌های بسته‌ی 
-\code{Babel}
- باشد، زبان اصلی را با یکی از دو روش
-زیر تعیین کنید.
-
-روش کلاسیک، با گزینهٔ \code{main} هنگام بارگذاری بسته:
-
-\begin{minted}{latex}
-    \usepackage[main=english]{unipersian}
-\end{minted}
-
-روش مدرن، با دستور \code{Babel} پس از بارگذاری بسته:
-
-\begin{minted}{latex}
-    \usepackage{unipersian}
-    \babelprovide[main]{english}
-\end{minted}
-
-تنظیم قلم و نوشتن عبارت‌ها و پاراگراف‌های فارسی در قسمت‌های
-\ref{sec:fonts} و~\ref{sec:language} آمده است.
-
-
-\subsection{گزینه‌ها}
-\label{sec:options}
-
-گزینه‌های اختصاصی این بسته \code{persianprovide}،
-\code{englishprovide} و \code{encodings} هستند. سایر گزینه‌ها به
-بسته‌های \code{BabelBidi} و \code{Babel} منتقل می‌شوند. برای آگاهی از
-کاربرد آن‌ها، قسمت~\manualref{babelbidi}{loading} راهنمای \code{BabelBidi}
-و قسمت~\manualref{babel}{options} راهنمای \code{Babel} را ببینید.
-
-گزینه‌های \code{persianprovide} و \code{englishprovide} به‌ترتیب
-تنظیمات زبان فارسی و انگلیسی را هنگام معرفی آن‌ها به \code{Babel}
-تعیین می‌کنند. این تنظیمات از گزینه‌های مجاز دستور
-\verb|\babelprovide|
-انتخاب می‌شوند؛ شرح آن‌ها در قسمت~\manualref{babel}{provide}
-راهنمای \code{Babel} آمده است.
-
-پیش‌فرض این گزینه‌ها در \LuaTeX{} به‌ترتیب
-\code{mapdigits,onchar=ids fonts letters}
-و
-\code{onchar=ids fonts letters}
-است و در \XeTeX{} خالی است. مقدار صریح هر گزینه جایگزین تمام
-پیش‌فرض‌های همان زبان می‌شود. برای نمونه،
-\code{persianprovide={mapdigits}}
-فقط نگاشت رقم‌ها را فعال می‌کند و تنظیمات خودکار زبان و قلم را حفظ
-نمی‌کند.
-
-برای حذف تنظیمات پیش‌فرض انگلیسی می‌توان نوشت:
-
-\begin{minted}{latex}
-    \usepackage[englishprovide={}]{unipersian}
-\end{minted}
-
-گزینهٔ \code{encodings} برای افزودن کدگذاری‌های قلم در \PdfTeX{} به
-کار می‌رود. این گزینه کدگذاری‌های مشخص‌شده را به فهرست کدگذاری‌های
-بارگذاری‌شده به‌وسیلهٔ \code{fontenc} می‌افزاید. کدگذاری‌های
-\code{LAE}، \code{LFE} و \code{T1} در هر صورت بارگذاری می‌شوند.
-
-برای نمونه، برای افزودن کدگذاری \code{LGR}، که برای حروف یونانی به کار
-می‌رود، می‌توان نوشت:
-
-\begin{minted}{latex}
-    \usepackage[encodings={LGR}]{unipersian}
-\end{minted}
-
-این گزینه در \LuaTeX{} و \XeTeX{} اثری ندارد.
+    گزینه‌هایی که \code{UniPersian} خودش پردازش نمی‌کند به
+    \code{BabelBidi} و \code{Babel}
+     منتقل می‌شوند.
+    برای جزئیات، قسمت‌های
+     \manualref{babel}{options}
+     از راهنمای
+     \code{Babel}
+     و‌
+     \manualref{babelbidi}{sec:loading-package-options}
+     از راهنمای
+     \code{BabelBidi}
+     را ببینید.
 
 
+    \subsection{عبارت‌ها، نشانه‌ها و جهت نوشتار}
+    \label{sec:inline-language}
 
-\section{تنظیم قلم‌ها}
-\label{sec:fonts}
+    برای نوشتن یک عبارت در زبان دیگر، \verb|\lr| زبان چپ‌به‌راست اصلی،
+    به طور پیشفرض انگلیسی، و \verb|\rl| زبان راست‌به‌چپ اصلی، به طور پیشفرض فارسی، را
+    انتخاب می‌کند. در \XeTeX و \pdfTeX برای عبارت‌های ساده هم از
+    این دستورها استفاده کنید. در \LuaTeX، با تنظیمات پیش‌فرض گزینش
+    از روی نویسه‌ها می‌تواند کافی باشد (قسمت~\ref{sec:auto-font})؛ اگر
+    نشانه‌ای مانند پرانتز درست قرار نگرفت، حدود عبارت را صریح تعیین کنید.
 
-تنظیم قلم‌ها را پس از بارگذاری بسته و معرفی زبان‌ها بنویسید.
-قلم انتخاب‌شده باید در سیستم نصب باشد. تعیین صریح قلم اختیاری است، اما ظاهر
-سند را در رایانه‌های مختلف یکسان‌تر می‌کند.
+    \begin{UPExample}[textdir=rtl,chardir={{\\}{l},{\}}{l}}]{latex}
+        این روش در \lr{Chapter 2 (Examples)} توضیح داده شده است.
+    \end{UPExample}
 
-دستورهای زیر در \LuaTeX{} و \XeTeX{} یک آرگومان اختیاری برای
-ویژگی‌های قلم و یک آرگومان اجباری برای نام قلم می‌پذیرند:
+    نشانه‌های متعلق به عبارت را در همان آرگومان قرار دهید. برای انتخاب
+    یک زبان مشخص، به‌جای انتخاب زبان بر پایهٔ جهت، از
+    \verb|\foreignlanguage| استفاده کنید (قسمت~\ref{sec:other-languages}).
+    برخلاف \verb|\lr| و \verb|\rl|، دستورهای \verb|\LR{...}| و
+    \verb|\RL{...}| فقط جهت عبارت را عوض می‌کنند، نه زبان و قلم آن را.
+    شرح انتخاب زبان
+    و تغییر جهت به‌ترتیب در قسمت‌های~\manualref{babelbidi}{sec:language-commands}
+    و~\manualref{babelbidi}{sec:inline-direction} راهنمای \code{BabelBidi} آمده است.
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\prq}{} & \UPDescribeCommandCell{\plq}{}
+    \end{UPSignatures}
+    برای گیومهٔ فارسی، \verb|\prq| علامت آغاز
+    \prq \space
+    و \verb|\plq| علامت
+    پایان
+    \plq \space
+    را تولید می‌کند. \verb|\plq| فاصلهٔ معمولِ پیش از گیومهٔ بسته را
+    برمی‌دارد و پیش از نشانه‌هایی مانند «،»، «؛» و «؟» فاصله نمی‌افزاید:
+    \begin{UPExample}[textdir=rtl,chardir={{\\}{l}}]{latex}
+        قبل از نقل قول \prq یک نقل‌قول فارسی \plq بعد از نقل قول
+    \end{UPExample}
+
+
+    \subsection{پاراگراف‌ها، فهرست‌ها و پانویس‌ها}
+    \label{sec:paragraph-language}
+
+    برای یک یا چند پاراگراف کامل، از محیط \code{latin} یا \code{persian}
+    استفاده کنید؛ تغییر زبان در این محیط‌ها جهت پاراگراف را نیز تنظیم
+    می‌کند و با پایان محیط، زبان پیشین بازمی‌گردد:
+
+    \begin{UPExample}{latex}
+        \begin{latin}
+            This is an English paragraph.
+        \end{latin}
+    \end{UPExample}
+
+    \UPDescribeEnv{persian}
+    \UPDescribeEnv{persian*}
+    نام زبان فارسی در \code{Babel} برای \LuaTeX و \XeTeX،
+    \code{persian}، و برای \pdfTeX، \code{farsi} است. محیط
+    \code{persian} این تفاوت را مدیریت می‌کند.
+    محیط \code{persian*} نیز زبان فارسی را انتخاب می‌کند و تورفتگی خودکار
+    آغاز پاراگراف‌ها را با صفرکردن محلی \verb|\parindent| حذف می‌کند.
+    \UPDescribeEnv{persianitems}
+    \UPDescribeEnv{parsiitems}
+    برای فارسی‌کردن اقلام یک فهرست موجود، بدون
+    ساختن فهرست جدید، از \code{persianitems} استفاده کنید؛ نام
+    \code{parsiitems} نیز پذیرفته می‌شود:
+    \begin{UPExample}{latex}
+        \begin{itemize}
+            \item English item
+            \begin{persianitems}
+                \item یک مورد فارسی
+            \end{persianitems}
+        \end{itemize}
+    \end{UPExample}
+
+    برای تغییر صرفِ جهت پاراگراف، از محیط‌هایی مانند
+     \code{RTL}
+     توضیح داده شده در
+   قسمت
+   \manualref{babelbidi}{sec:paragraph-direction}
+   راهنمای
+   \code{BabelBidi}
+      استفاده
+    کنید. شیوهٔ
+    انتخاب زبان در محیط \code{latin} در قسمت~\manualref{babelbidi}{sec:language-environments}
+    راهنمای \code{BabelBidi} آمده است.
+
+    برای پانویس لاتین در متن فارسی، در صورت نیاز به تعیین صریح جهت،
+    از \verb|\LTRfootnote{...}| استفاده کنید؛ \verb|\RTLfootnote{...}|
+    نیز پانویس راست‌به‌چپ می‌سازد. برای نمونه، جهت پانویس و زبان متن
+    انگلیسی آن را می‌توان جداگانه تعیین کرد:
+    \begin{UPExample}{latex}
+        متن فارسی\LTRfootnote{\lr{An English note.}}
+    \end{UPExample}
+
+    این دستورها متعلق به \code{BabelBidi}
+    هستند و گزینهٔ شمارهٔ اختیاری و حالت‌های بیشتر آن‌ها در
+    قسمت~\manualref{babelbidi}{sec:footnote-direction} راهنمای آن آمده است.
+
+    \subsection{تشخیص خودکار و تنظیم زبان‌ها}
+    \label{sec:auto-font}
+    \label{sec:options}
+
+    در \LuaTeX، تنظیم پیش‌فرض \code{onchar} به \code{Babel} امکان
+    می‌دهد زبان و قلم حروف فارسی و انگلیسی را بر پایهٔ نویسه‌ها انتخاب کند؛
+    برای نمونه، در یک سطر فارسی می‌توان نوشت:
+    \begin{UPExample}[textlang=persian]{latex}
+        این متن با LaTeX نوشته شده است.
+    \end{UPExample}
+    این سازوکار وابسته به نبودِ نویسه در قلم جاری نیست. جهت پاراگراف و
+    عنوان‌های ثابت را عوض نمی‌کند و برای نشانه‌های مشترک همیشه مرز عبارت
+    را تشخیص نمی‌دهد. برای تعیین مرز و جهت عبارت به قسمت~\ref{sec:inline-language}
+    رجوع کنید؛ اگر مسئله نبودِ نویسه در قلم است، قسمت~\ref{sec:font-fallback}
+    را ببینید.
+
+    \UPDescribeOption{persianprovide}{=\UPm{settings}}
+    \UPDescribeOption{englishprovide}{=\UPm{settings}}
+    این گزینه‌ها به‌ترتیب
+    تنظیمات زبان فارسی و انگلیسی را هنگام معرفی آن‌ها به \code{Babel}
+    تعیین می‌کنند. این تنظیمات از گزینه‌های مجاز دستور
+    \verb|\babelprovide|
+    انتخاب می‌شوند؛ شرح آن‌ها در قسمت~\manualref{babel}{provide}
+    راهنمای \code{Babel} آمده است.
+
+    پیش‌فرض این گزینه‌ها در \LuaTeX به‌ترتیب
+    \code{mapdigits,onchar=ids fonts letters}
+    و \code{onchar=ids fonts letters} است. در \XeTeX پیش‌فرض هر دو
+    خالی است و در \pdfTeX این گزینه‌ها اثری ندارند. مقدار صریح هر گزینه
+    جایگزین تنظیمات پیش‌فرض همان زبان می‌شود. برای نمونه،
+    \code{persianprovide={mapdigits}}
+    فقط نگاشت رقم‌ها را فعال می‌کند و تنظیمات خودکار زبان و قلم را حفظ
+    نمی‌کند.
+
+    برای حذف تنظیمات پیش‌فرض انگلیسی می‌توان نوشت:
+
+    \begin{UPExample}{latex}
+        \usepackage[englishprovide={}]{unipersian}
+    \end{UPExample}
+
+    \section{قلم‌ها و حروف‌چینی متن}
+    \label{sec:fonts}
+
+    \subsection{قلم‌های متن فارسی و لاتین}
+    \label{sec:text-fonts}
+
+    در \LuaTeX و \XeTeX می‌توان قلم متن فارسی را مستقل از قلم
+    زبان‌های دیگر تعیین کرد. دستورهای تعیین قلم را در پیش‌گفتار، پس از
+    بارگذاری \code{UniPersian} و معرفی زبان‌ها، بنویسید. قلم‌هایی که
+    نام می‌برید باید نصب باشند.
+
+    اگر قلم فارسی را تعیین نکنید، بسته در پیکربندی پیش‌فرض نخستین قلم
+    نصب‌شده را از این فهرست انتخاب می‌کند: \code{HM~XNiloofar}،
+    \code{Vazirmatn}، \code{Amiri}، \code{FreeSerif} و \code{Tahoma}.
+    اگر هیچ‌یک نصب نیست، قلم فارسی را صریحاً تعیین کنید.
+
+    \UPDescribe{\setpersiantextfont}{\UPo{features}\UPm{font}}
+    این دستور یک قلم را برای هر سه خانوادهٔ معمولی، بدون‌سریف و تک‌عرض
+    فارسی تعیین می‌کند، چه فارسی زبان اصلی سند باشد چه نباشد.
+    در حالت معمول، متن بدنه با خانوادهٔ معمولی حروف‌چینی می‌شود؛
+    \verb|\textsf| و \verb|\texttt| به‌ترتیب خانوادهٔ بدون‌سریف و
+    تک‌عرض را انتخاب می‌کنند. قرار دادن یک قلم در خانوادهٔ تک‌عرض،
+    نویسه‌های آن را هم‌عرض نمی‌کند. اگر برای خانوادهٔ بدون‌سریف یا
+    تک‌عرض قلم جداگانه‌ای می‌خواهید، آن را پس از تنظیم کلی تعیین کنید.
+
+    در شکل دستورهای تعیین قلم، \code{font} نام قلم و \code{features}
+    فهرست اختیاری گزینه‌های \code{fontspec} است. گزینه‌ها را در کروشه
+    با ویرگول از هم جدا کنید و برای گزینه‌هایی که مقدار می‌گیرند،
+    \code{key=value} بنویسید. اگر گزینه‌ای ندارید، کروشه را ننویسید.
+    در \verb|\setpersiantextfont| این گزینه‌ها از راه \verb|\babelfont|
+    در \code{Babel} به \code{fontspec} می‌رسند؛ نیازی به بارگذاری
+    جداگانهٔ \code{fontspec} نیست.
+
+    \Needspace{7\baselineskip}
+    \code{BabelBidi} نیز دو دستور برای تنظیم هر سه خانوادهٔ یک زبان
+    دارد:
+     \verb|\settextfont|
+     برای زبان اصلی سند و
+    \verb|\setlatintextfont|
+     برای زبان لاتینِ اصلی، که در
+     \code{UniPersian}
+   به طور پیشفرض انگلیسی است.
+    در نمونهٔ زیر، \code{Scale=1.05} اندازهٔ قلم را برای هر سه خانوادهٔ
+    فارسی پنج درصد افزایش می‌دهد:
+    \begin{UPExample}{latex}
+        \setpersiantextfont[Scale=1.05]{HM XNiloofar}
+        \setlatintextfont{Latin Modern Roman}
+    \end{UPExample}
+
+    شرح \code{Scale} در قسمت
+    \manualref{fontspec}{scale}
+    راهنمای
+    \code{fontspec} آمده است. برای تعیین قلمِ حالت سیاه یا ایتالیک با
+    \code{BoldFont} و \code{ItalicFont}، قسمت~\manualref{fontspec}{sec:bfitfonts}
+    همان راهنما را ببینید. گزینه‌های \code{OpenType} در قسمت
+    \manualref{fontspec}{sec:ot-feat}
+    معرفی شده‌اند و کاربردشان به پشتیبانی
+    قلم بستگی دارد.
+
+    برای اثر تنظیم قلم بر شکل رقم‌ها در \XeTeX، قسمت~\ref{sec:text-digits} را ببینید.
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\setpersiansansfont}{\UPo{features}\UPm{font}} &
+        \UPDescribeCommandCell{\setpersianmonofont}{\UPo{features}\UPm{font}}
+    \end{UPSignatures}
+    این دو دستور به‌ترتیب قلم خانوادهٔ بدون‌سریف و تک‌عرض فارسی را
+    تعیین می‌کنند. هر دو گزینه‌های \code{fontspec} را از راه \verb|\babelfont|
+    می‌فرستند، اما گزینه‌ها فقط بر خانواده‌ای اثر می‌گذارند که همان دستور
+    تنظیم می‌کند. برای نمونه، پس از \verb|\setpersiantextfont| بنویسید:
+    \begin{UPExample}{latex}
+        \setpersiansansfont[Scale=1.05]{Vazirmatn}
+        \setpersianmonofont{Vazir Code}
+    \end{UPExample}
+    در این نمونه، \code{Scale=1.05} فقط برای خانوادهٔ بدون‌سریف
+    تعیین شده است و دستور دوم بدون آرگومان اختیاری آمده است.
+
+    دستورهای متناظر برای زبان لاتین، \verb|\setlatinsansfont| و
+    \verb|\setlatinmonofont|،
+     از \code{BabelBidi} هستند و کروشهٔ
+    گزینه‌ها را پیش از نام قلم می‌گیرند. نحو و کاربرد این دستورها در
+    قسمت~\manualref{babelbidi}{sec:font-selection} راهنمای
+    \code{BabelBidi} آمده است. برای تعیین مستقیم قلمِ یک زبان و خانوادهٔ
+    مشخص با \verb|\babelfont|، قسمت~\manualref{babel}{fonts} راهنمای
+    \code{Babel} را ببینید.
+
+    \subsection{تغییر موضعی قلم و خانواده‌های ویژه}
+    \label{sec:local-fonts}
+
+    \UPDescribe{\persianfont}{}
+    این دستور خانوادهٔ معمولی فارسی را انتخاب می‌کند، بی‌آنکه زبان یا
+    جهت متن را تغییر دهد. برای محدود کردن تغییر قلم به یک عبارت، دستور
+    و عبارت را در یک گروه قرار دهید:
+    \begin{UPExample}{latex}
+        {\persianfont متن فارسی}
+    \end{UPExample}
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\persiansffamily}{} & \UPDescribeCommandCell{\textpersiansf}{\UPm{text}} \\
+        \UPDescribeCommandCell{\persianttfamily}{} & \UPDescribeCommandCell{\textpersiantt}{\UPm{text}}
+    \end{UPSignatures}
+    سطر اول برای انتخاب خانوادهٔ بدون‌سریف فارسی و سطر دوم برای انتخاب
+    خانوادهٔ تک‌عرض فارسی است. دستورهای ستون اول تا پایان گروه جاری
+    اثر دارند و دستورهای ستون دوم فقط متن داخل آکولاد را با قلم همان
+    خانواده حروف‌چینی می‌کنند. هیچ‌یک زبان یا جهت متن را تغییر نمی‌دهند.
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\setiranicfont}{\UPo{features}\UPm{font}} &
+        \UPDescribeCommandCell{\setnavarfont}{\UPo{features}\UPm{font}} \\
+        \UPDescribeCommandCell{\setpookfont}{\UPo{features}\UPm{font}} &
+        \UPDescribeCommandCell{\setsayehfont}{\UPo{features}\UPm{font}}
+    \end{UPSignatures}
+    این دستورها قلم چهار خانوادهٔ مستقلِ ایرانیک، ناوار، پوک و سایه را
+    در پیش‌گفتار تعیین می‌کنند و گزینه‌های قلم را مستقیماً به
+    \code{fontspec} می‌دهند. نام خانواده به‌خودی‌خود ظاهر قلم را عوض
+    نمی‌کند؛ برای نمونه، \verb|\setsayehfont| به قلم سایه نمی‌افزاید، بلکه
+    قلمی را که مشخص کرده‌اید به خانوادهٔ سایه اختصاص می‌دهد.
+    در این مجموعه، ایرانیک برای گونهٔ ایتالیک، ناوار برای طرح نواری،
+    پوک برای طرح توخالی و سایه برای طرح سایه‌دار به کار می‌رود؛
+    شکل دقیق هرکدام به قلم انتخاب‌شده بستگی دارد.
+    برای نمونه، اگر قلم‌های زیر نصب باشند، می‌توانید گونه‌های ایتالیک،
+    ناوار، پوک و سایهٔ کیهان را چنین تعیین کنید:
+    \begin{UPExample}{latex}
+        \setiranicfont{XB Kayhan Italic}
+        \setnavarfont{XB Kayhan Navaar}
+        \setpookfont{XB Kayhan Pook}
+        \setsayehfont{XB Kayhan Sayeh}
+    \end{UPExample}
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\iranicfamily}{} & \UPDescribeCommandCell{\textiranic}{\UPm{text}} \\
+        \UPDescribeCommandCell{\navarfamily}{} & \UPDescribeCommandCell{\textnavar}{\UPm{text}} \\
+        \UPDescribeCommandCell{\pookfamily}{} & \UPDescribeCommandCell{\textpook}{\UPm{text}} \\
+        \UPDescribeCommandCell{\sayehfamily}{} & \UPDescribeCommandCell{\textsayeh}{\UPm{text}}
+    \end{UPSignatures}
+    دستورهای ستون اول خانواده را تا پایان گروه جاری انتخاب می‌کنند؛
+    دستورهای ستون دوم فقط بر متن داخل آکولاد اثر می‌گذارند.
+    برای مثال، پس از تعیین قلم‌های بالا، عبارت زیر با قلم سایه نوشته می‌شود:
+    \begin{UPExample}[textlang=persian,textdir=ltr,chardir={{\\}{l},{\{}{l},{\}}{l}}]{latex}
+        \textsayeh{متن فارسی}
+    \end{UPExample}
+
+    \UPDescribe{\defpersianfont}{\UPm{command}\UPo{features}\UPm{font}}
+    این دستور برای استفادهٔ موضعی از یک قلم فارسی، دستوری با نام دلخواه
+    تعریف می‌کند و قلم پیش‌فرض فارسی را تغییر نمی‌دهد. در \code{command}
+    نام دستور تازه و در \code{font} نام قلم را بنویسید. گزینه‌های اختیاری قلم را
+    در یک جفت کروشه پیش از نام قلم بنویسید؛ این گزینه‌ها به
+    \verb|\newfontfamily| از \code{fontspec} داده می‌شوند.
+    برای نمونه، در پیش‌گفتار بنویسید:
+    \begin{UPExample}{latex}
+        \defpersianfont\quotefont[Scale=1.05]{Amiri}
+    \end{UPExample}
+    سپس در متن، دستور تعریف‌شده را در یک گروه به کار ببرید:
+    \begin{UPExample}{latex}
+        {\quotefont نقل‌قول فارسی}
+    \end{UPExample}
+    برای تعریف دستوری مشابه برای قلم لاتین، از \verb|\deflatinfont|
+    در \code{BabelBidi} استفاده کنید.
+
+    \subsection{قلم پشتیبان و نویسه‌های گمشده}
+    \label{sec:font-fallback}
+
+    در \LuaTeX، جست‌وجو در قلم پشتیبان تنها هنگامی انجام می‌شود
+    که قلم جاری نویسه‌ای را نداشته باشد. \code{UniPersian} قلم پشتیبان
+    فارسی و انگلیسی را برای یکدیگر فعال می‌کند؛ انتخاب قلم پشتیبان زبان یا
+    جهت متن را تغییر نمی‌دهد. با دستور \verb|\fontfallback| از \code{BabelBidi}
+    می‌توان این تنظیم را برای هر زبان جداگانه عوض کرد. برای نمونه:
+    \begin{UPExample}{latex}
+        \fontfallback{english}{persian}
+        \fontfallback{english}{}
+    \end{UPExample}
+
+    دستور دوم جایگزین اول می‌شود و فقط قلم پشتیبانِ متن انگلیسی را غیرفعال
+    می‌کند. این قابلیت به قلم ریاضی مربوط نیست و در \XeTeX و \pdfTeX
+    در دسترس نیست؛ جزئیات در قسمت~\manualref{babelbidi}{sec:font-fallback} راهنمای
+    \code{BabelBidi} آمده است.
+
+    \subsection{کشیده‌نویسی}
+    \label{sec:kashida}
+
+    \UPDescribeOption{Kashida}{=on/off}
+    این گزینه، که در حالت پیش‌فرض غیرفعال است، کشیده‌نویسی فارسی را
+    در \XeTeX و \LuaTeX فعال می‌کند. فعال‌کردن آن در \pdfTeX
+    خطا می‌دهد. نتیجه به قلم وابسته است.
+    در \LuaTeX تنظیم سطر را \code{Babel} انجام می‌دهد؛ در \XeTeX
+    بسته از رده‌های نویسه استفاده می‌کند و ممکن است با تنظیمات دیگر
+    \verb|\XeTeXcharclass| تداخل داشته باشد.
+
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\KashidaOn}{} & \UPDescribeCommandCell{\KashidaOff}{}
+    \end{UPSignatures}
+    پس از بارگذاری با گزینهٔ فعالِ \code{Kashida}، \verb|\KashidaOff|
+    کشیده‌نویسی را غیرفعال و \verb|\KashidaOn| آن را دوباره فعال می‌کند.
+    اثر این دستورها در محدودهٔ گروه جاری است.
+
+    \section{رقم‌ها و شماره‌گذاری}
+    \label{sec:numbering}
+    \label{sec:numerals}
+
+    \subsection{رقم‌های متن}
+    \label{sec:text-digits}
+
+    در \LuaTeX، تنظیم پیش‌فرض \code{mapdigits} رقم‌های لاتین متن را
+    در محدودهٔ فارسی به شکل فارسی نمایش می‌دهد؛ برای تغییر آن، توضیح
+    \code{persianprovide} را در قسمت~\ref{sec:auto-font} ببینید.
+
+    در \XeTeX، اگر پروندهٔ \code{farsidigits.tec} در مسیر جست‌وجوی
+    موتور باشد، \verb|\setpersiantextfont| و \verb|\setpersiansansfont|
+    رقم‌ها را با این نگاشت نمایش می‌دهند. این پرونده، برای نمونه، همراه
+    بستهٔ \code{ArabXeTeX} عرضه می‌شود و نیازی به بارگذاری آن بسته در سند نیست.
+    این نگاشت با \verb|\settextfont| نیز در سندِ فارسی‌محور اعمال می‌شود،
+    اما \verb|\setpersianmonofont| آن را خودکار اضافه نمی‌کند.
+
+    برای حفظ رقم لاتین در شناسه، آن را در عبارت لاتین بنویسید. در
+    \XeTeX برای اینکه عبارت لاتین از قلم فارسیِ دارای نگاشت استفاده
+    نکند، قلم لاتین را جداگانه در پیش‌گفتار تعیین کنید، برای نمونه:
+    \begin{UPExample}{latex}
+        \setlatintextfont{Latin Modern Roman}
+    \end{UPExample}
+    سپس در متن بنویسید:
+    \begin{UPExample}[chardir={{\\}{l},{\}}{l}},textdir=rtl]{latex}
+        تعداد نمونه‌ها ۱۲۳ است؛ شناسهٔ آن‌ها \lr{A-123} است.
+    \end{UPExample}
+
+    این نگاشت فقط بر نمایش رقم‌ها اثر می‌گذارد. در آرگومان عددی دستورها
+    همچنان رقم لاتین بنویسید:
+    \begin{UPExample}{latex}
+        \setcounter{section}{3}
+    \end{UPExample}
+
+
+\subsection{رقم‌های فرمول}
+\label{sec:math-digits}
+
+\UPDescribe{\setmathdigitfont}{\UPo{features}\UPm{font}}
+برای نمایش رقم‌های فارسی در فرمول‌ها در \LuaTeX و \XeTeX،
+قلمی را در پیش‌گفتار تعیین کنید که هر ده رقم فارسی (۰ تا ۹) را
+داشته باشد. گزینهٔ اختیاری این دستور برای تنظیم ویژگی‌های قلم
+به \code{fontspec} داده می‌شود:
+\begin{UPExample}{latex}
+    \setmathdigitfont[Scale=1]{Amiri}
+\end{UPExample}
+
+\begin{UPSignatures}{ll}
+    \UPDescribeCommandCell{\setmathsfdigitfont}{\UPo{features}\UPm{font}} &
+    \UPDescribeCommandCell{\setmathttdigitfont}{\UPo{features}\UPm{font}}
+\end{UPSignatures}
+برای تعیین قلم جداگانهٔ رقم‌ها در \verb|\mathsf| و \verb|\mathtt|،
+این دو دستور را نیز در پیش‌گفتار به کار ببرید:
+\begin{UPExample}{latex}
+    \setmathsfdigitfont{Amiri}
+    \setmathttdigitfont{Amiri}
+\end{UPExample}
+این قلم‌ها فقط بر رقم‌های همان خانواده اثر می‌گذارند و سایر نمادهای
+فرمول را تغییر نمی‌دهند. در صورت تعیین‌نکردن قلم جداگانه، نگاشت
+اصلی رقم‌های ریاضی اعمال می‌شود.
+
+\begin{UPSignatures}{lll}
+    \UPDescribeCommandCell{\DefaultMathDigits}{} &
+    \UPDescribeCommandCell{\PersianMathDigits}{} &
+    \UPDescribeCommandCell{\AutoMathDigits}{}
+\end{UPSignatures}
+این سه دستور نحوهٔ نمایش رقم‌های لاتین را در فرمول‌های درون‌خطی و
+نمایشی کنترل می‌کنند. تغییر حالت با قواعد معمول گروه‌بندی \TeX{}
+محلی می‌شود:
 \begin{center}
     \begin{tabularx}{\linewidth}{@{}lX@{}}
         \toprule
-        دستور & کاربرد \\
+        دستور & شیوهٔ نمایش رقم‌های لاتین در فرمول \\
         \midrule
-        \latinverb|\settextfont[...]{...}| & قلم زبان اصلی \\
-        \latinverb|\setpersiantextfont[...]{...}| & قلم فارسی، مستقل از زبان اصلی \\
-        \latinverb|\setlatintextfont[...]{...}| & قلم زبان لاتین؛ معمولاً انگلیسی \\
+        \commandname{DefaultMathDigits} & رقم‌های پیش‌فرض خانوادهٔ ریاضی \\
+        \commandname{PersianMathDigits} & رقم‌های فارسی، مستقل از زبان جاری \\
+        \commandname{AutoMathDigits} & رقم‌های فارسی در زبان فارسی و رقم‌های پیش‌فرض در زبان‌های دیگر \\
         \bottomrule
     \end{tabularx}
 \end{center}
 
-هر دستور هر سه خانوادهٔ معمولی، بدون‌سریف و تک‌عرض زبان مربوط را
-تنظیم می‌کند. برای قلم‌های جداگانهٔ خانواده‌ها، پس از آن بنویسید:
-\begin{minted}{latex}
-    \setpersiansansfont{Vazirmatn}
-    \setlatinsansfont{Latin Modern Sans}
-    \setpersianmonofont{Vazir Code}
-    \setlatinmonofont{Latin Modern Mono}
-\end{minted}
+حالت اولیه \verb|\AutoMathDigits| است. در این حالت، اگر قلم اصلی
+رقم‌های ریاضی تعیین نشده باشد، رقم‌های عادی فرمول تغییر نمی‌کنند.
+قلم‌های جداگانهٔ \verb|\mathsf| و \verb|\mathtt| نیز فقط در صورت
+تعیین، برای رقم‌های همان خانواده به کار می‌روند. این قابلیت فقط
+رقم‌های لاتین صفر تا نه را تغییر می‌دهد و بر قلم سایر نمادهای ریاضی
+اثری ندارد. این قابلیت در \pdfTeX پشتیبانی نمی‌شود.
 
-خانواده‌های بدون‌سریف و تک‌عرض با \verb|\sffamily| و
-\verb|\ttfamily| یا \verb|\textsf| و \verb|\texttt| انتخاب
-می‌شوند. ویژگی‌های قلم به \verb|\babelfont| در \code{Babel}
-منتقل می‌شوند (قسمت~\manualref{babel}{fonts} راهنمای \code{Babel})؛
-مثلاً اگر قلم ایتالیک جداگانه ندارد:
-\begin{minted}{latex}
-    \settextfont[ItalicFont={Vazirmatn}]{Vazirmatn}
-\end{minted}
+\begin{UPExample}{latex}
+    \PersianMathDigits
+    $123+456=579$
+    \AutoMathDigits
+    \lr{$123$}
+\end{UPExample}
 
-در نبود تعیین صریح، بسته قلم فارسی را از میان \code{HM XNiloofar}،
-\code{Vazirmatn}، \code{Amiri}، \code{FreeSerif} و
-\code{Tahoma} به همین ترتیب جست‌وجو می‌کند. اگر هیچ‌کدام موجود
-نباشد، باید قلم را خودتان تعیین کنید.
+    \subsection{شمارهٔ بخش، صفحه و فهرست؛ عدد به حروف}
+    \label{sec:number-formats}
 
-برای استفادهٔ موضعی از قلم، دستور دلخواه تعریف کنید و کاربرد آن را
-در یک گروه محدود کنید:
-\begin{minted}{latex}
-    \defpersianfont\headingfont{Vazirmatn}
-    \deflatinfont\quotefont[Scale=0.95]{Latin Modern Roman}
-\end{minted}
+    \Needspace{13\baselineskip}
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\harfi}{\UPm{counter}} & \UPDescribeCommandCell{\harfinumeral}{\UPm{number}} \\
+        \UPDescribeCommandCell{\adadi}{\UPm{counter}} & \UPDescribeCommandCell{\adadinumeral}{\UPm{number}} \\
+        \UPDescribeCommandCell{\tartibi}{\UPm{counter}} & \UPDescribeCommandCell{\tartibinumeral}{\UPm{number}} \\
+        \UPDescribeCommandCell{\Abjad}{\UPm{counter}} & \UPDescribeCommandCell{\Abjadnumeral}{\UPm{number}} \\
+        \UPDescribeCommandCell{\abjad}{\UPm{counter}} & \UPDescribeCommandCell{\abjadnumeral}{\UPm{number}}
+    \end{UPSignatures}
+    دستورهای عدد به حروف دو گونه‌اند: یکی نام شمارنده و دیگری مقدار
+    مستقیم را می‌گیرد. برای نمونه، \code{section} نام شمارنده است، نه
+    دستور \verb|\section|؛ در شکل دوم، عدد را مستقیماً می‌نویسید:
 
-\begin{minted}{latex}
-    {\headingfont عنوان فارسی}
-    {\quotefont An English quotation}
-\end{minted}
+    \begin{center}
+        \begin{tabularx}{\linewidth}{@{}llX@{}}
+            \toprule
+            نام شمارنده                      & مقدار مستقیم                      & نمایش                          \\
+            \midrule
+            \commandname{harfi\{section\}}   & \commandname{harfinumeral\{3\}}   & الفبای فارسی: \harfinumeral{3} \\
+            \commandname{adadi\{section\}}   & \commandname{adadinumeral\{11\}}  & عدد به حروف: \adadinumeral{11} \\
+            \commandname{tartibi\{section\}} & \commandname{tartibinumeral\{4\}} & ترتیبی: \tartibinumeral{4}     \\
+            \commandname{Abjad\{section\}}   & \commandname{Abjadnumeral\{7\}}   & ترتیب ابجد: \Abjadnumeral{7}   \\
+            \commandname{abjad\{section\}}   & \commandname{abjadnumeral\{12\}}  & مقدار ابجد: \abjadnumeral{12}  \\
+            \bottomrule
+        \end{tabularx}
+    \end{center}
 
-\section{تشخیص خودکار و قلم پشتیبان}
-\label{sec:auto-font}
+    \verb|\harfi| مقادیر ۱ تا ۳۲، \verb|\Abjad| مقادیر ۱ تا ۲۸
+    و \verb|\abjad| مقدارها را تا ۱۹۹۹ می‌پذیرند. \verb|\adadi|
+    و \verb|\tartibi| برای اعداد صحیح نامنفی تا ۹۹۹٬۹۹۹٬۹۹۹ هستند؛
+    خروجی صفر، «صفر» و «صفرم» است.
 
-در \LuaTeX، فارسی و انگلیسی به‌طور پیش‌فرض با تنظیم \code{onchar}
-تشخیص داده می‌شوند و زبان و قلم مناسب انتخاب می‌شود
-(قسمت~\manualref{babel}{provide} راهنمای \code{Babel}). متن معمول
-آمیخته را مستقیماً بنویسید؛ تعیین زبان برای هر واژه لازم نیست.
-کنترل نشانه‌های مشترک و جهت پاراگراف در قسمت~\ref{sec:language} آمده است.
+    برای شمارهٔ قسمت و صفحه، مثلاً بنویسید:
+    \begin{UPExample}{latex}
+        \renewcommand{\thesection}{\harfi{section}}
+        \pagenumbering{harfi}
+    \end{UPExample}
+    \begin{sloppypar}
+        \verb|\pagenumbering| شمارهٔ صفحه را از نو آغاز می‌کند؛ برای شماره‌گذاری
+        عددی، آرگومان آن را \code{arabic} قرار دهید. \verb|\alph| و
+        \verb|\Alph| در فارسی حروف ابجد و در انگلیسی حروف لاتین می‌دهند.
+    \end{sloppypar}
 
-اگر قلم فعلی نویسه‌ای نداشته باشد، قلم پشتیبان در زبان دیگر جست‌وجو
-می‌شود. رابطهٔ دوطرفهٔ انگلیسی و فارسی از پیش فعال است؛ خانواده،
-اندازه، ضخامت و شکل قلم حفظ می‌شوند و زبان و جهت متن عوض نمی‌شوند.
-برای تغییر رابطه یا غیرفعال‌کردن آن از فهرست خالی استفاده کنید:
-\begin{minted}{latex}
-    \fontfallback{english}{persian}
-    \fontfallback{english}{}
-\end{minted}
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\PersianAlphs}{} & \UPDescribeCommandCell{\LatinAlphs}{}
+    \end{UPSignatures}
+    نمایش \verb|\alph| و \verb|\Alph| را به‌ترتیب به ابجد و الفبای
+    لاتین تغییر می‌دهند. انتخاب معمولاً با تغییر زبان خودکار انجام می‌شود؛
+    این دستورها برای تغییر صریح در گروه جاری‌اند.
 
-دستور دوم جایگزین اول می‌شود. این قابلیت شامل قلم ریاضی نیست و در
-\XeTeX{} و \PdfTeX{} کاربرد ندارد؛ جزئیات در راهنمای
-\code{BabelBidi}، قسمت~\manualref{babelbidi}{fallback} آمده است.
+    فهرست‌ها با \code{itemize} و \code{enumerate} ساخته می‌شوند.
+    با بارگذاری \code{enumitem} پیش از \code{unipersian} می‌توان
+    شمارهٔ فهرست را نیز ترتیبی کرد:
+    \begin{UPExample}{latex}
+        \begin{enumerate}[label=\tartibi*.]
+            \item نخستین مورد
+            \item دومین مورد
+        \end{enumerate}
+    \end{UPExample}
 
-\section{مدیریت زبان و جهت نوشتار}
-\label{sec:language}
+\section{تاریخ و گاه‌شماری}
+\label{sec:dates}
 
-در \LuaTeX{} زبان و جهت عبارت‌های ساده از روی نویسه‌ها تشخیص
-داده می‌شود:
-\begin{minted}[textlang=persian]{latex}
-    این متن با LaTeX نوشته شده است.
-\end{minted}
+در حالت پیش‌فرض، \verb|\today| تاریخ روز را مطابق زبان جاری
+و گاه‌شماری تعیین‌شده برای آن در \code{Babel} نمایش می‌دهد.
+دستور \verb|\latintoday| از
+\code{BabelBidi}
+     تاریخ روز را
+    در زبان لاتینِ انتخاب‌شده نمایش می‌دهد.
+    دستور \verb|\persiantoday| تاریخ روز را به فارسی و بر پایهٔ
+    گاه‌شماری هجری خورشیدی نمایش می‌دهد، حتی اگر زبان جاری فارسی
+    نباشد. این دستور در \LuaTeX و \XeTeX از \code{Babel}
+    و در \pdfTeX از \code{UniPersian} فراهم می‌شود.
 
-اگر نشانه‌های مشترک، مانند پرانتز، درست جای نگرفتند، محدودهٔ
-عبارت را صریح تعیین کنید. \verb|\lr| زبان چپ‌به‌راست،
-معمولاً انگلیسی، و
- \verb|\rl| زبان راست‌به‌چپ، معمولاً فارسی،
-را انتخاب می‌کند:
-\begin{minted}[textdir=rtl,chardir={{\\}{l},{\}}{l}}]{latex}
-    این روش در \lr{Chapter 2 (Examples)} توضیح داده شده است.
-\end{minted}
+    \UPDescribeOption{shahanshahi}{}
+    این گزینه به‌طور پیش‌فرض غیرفعال است. با فعال‌کردن آن،
+    \verb|\today| هنگامی که زبان جاری فارسی است، تاریخ را
+    به گاه‌شماری شاهنشاهی نمایش می‌دهد. این گزینه بر خروجی
+    دستورهای \verb|\persiantoday| و \verb|\latintoday|
+    تأثیری ندارد.
 
-نشانه‌های متعلق به عبارت را در همان آرگومان قرار دهید.
-در \XeTeX{} و \PdfTeX، که این تشخیص خودکار را ندارند،
-برای عبارت‌های ساده نیز از همین دستورها استفاده کنید.
+    \UPDescribe{\shahtoday}{}
+    این دستور بدون آرگومان، تاریخ روز را به فارسی و به گاه‌شماری
+    شاهنشاهی نمایش می‌دهد، حتی اگر زبان جاری فارسی نباشد.
+    روز و ماه آن با روز و ماه همان تاریخ در گاه‌شماری هجری
+    خورشیدی یکسان است و سال شاهنشاهی از افزودن ۱۱۸۰ به
+    سال هجری خورشیدی به دست می‌آید.
 
-تشخیص خودکار نویسه‌ها جهت پاراگراف و عنوان‌های ثابت را تغییر
-نمی‌دهد. برای پاراگراف‌های مستقل انگلیسی از محیط \code{latin}
-و برای پاراگراف مستقل فارسی از محیط \code{persian} استفاده کنید.
-با پایان محیط، زبان قبلی بازمی‌گردد:
-\begin{minted}{latex}
-    \begin{latin}
-        This is an English paragraph.
-    \end{latin}
-\end{minted}
+    \begin{UPSignatures}{ll}
+        \UPDescribeCommandCell{\persianday}{}  & \UPDescribeCommandCell{\persianmonth}{} \\
+        \UPDescribeCommandCell{\persianyear}{} & \UPDescribeCommandCell{\shahyear}{}
+    \end{UPSignatures}
+    ثابت‌های \verb|\persianday|، \verb|\persianmonth| و
+    \verb|\persianyear| به‌ترتیب شمارهٔ روز، ماه و سال
+    هجری خورشیدی را هنگام بارگذاری بسته نگه می‌دارند.
+    ثابت \verb|\shahyear| شمارهٔ سال شاهنشاهیِ همان تاریخ
+    را نگه می‌دارد. این ثابت‌ها را می‌توان با دستور
+    \verb|\the| نمایش داد یا در محاسبات عددی به کار برد.
+    برای نمونه، دو سطر زیر تاریخ هجری خورشیدی و شاهنشاهی
+    را به‌ترتیب به شکل عددی نمایش می‌دهند:
 
-نام زبان فارسی در \code{Babel} برای \LuaTeX{} و \XeTeX{}،
-\code{persian}، و برای \PdfTeX{}، \code{farsi} است. محیط
-\code{persian} این تفاوت را مدیریت می‌کند.
+    \begin{UPExample}{latex}
+        \the\persianyear/\the\persianmonth/\the\persianday
+        \the\shahyear/\the\persianmonth/\the\persianday
+    \end{UPExample}
 
-برای افزودن زبان‌های دیگر، پس از بارگذاری بسته از دستور
-\verb|\babelprovide| استفاده کنید؛ مثلاً
-\verb|\babelprovide[import]{greek}| زبان یونانی را معرفی می‌کند.
-
-رابط‌های عمومی \code{Babel} نیز در دسترس‌اند؛ برای انتخاب زبان،
-قسمت‌های~\manualref{babel}{selectors} و~\manualref{babel}{aux-selectors}
-راهنمای آن را ببینید.
-
-
-رابط‌های تغییر جهت بدون تغییر زبان، مانند \verb|\LR| و محیط
-\code{RTL}، در قسمت‌های~\manualref{babelbidi}{commands}
-و~\manualref{babelbidi}{environments} راهنمای \code{BabelBidi} آمده‌اند.
-شیوهٔ انتخاب زبان برای \verb|\lr|، \verb|\rl| و محیط \code{latin}
-در قسمت~\manualref{babelbidi}{languages} همان راهنما توضیح داده شده است.
-\section{اعداد، شماره‌گذاری و تاریخ}
-\label{sec:numerals}
-
-در \LuaTeX، گزینهٔ پیش‌فرض \code{mapdigits} رقم‌های لاتین متن را
-در محدودهٔ فارسی به شکل فارسی نمایش می‌دهد. در \XeTeX، دستورهای
-قلم فارسی نگاشت \code{farsidigits} را به کار می‌گیرند. برای حفظ
-رقم لاتین در شناسه، زبان آن را صریح انتخاب کنید:
-\begin{minted}[chardir={{.}{r},{\}}{l}},textdir=rtl]{latex}
-    تعداد نمونه‌ها 123 است؛ شناسهٔ آن‌ها \lr{A-123} است.
-\end{minted}
-
-
-\begin{sloppypar}
-این نگاشت فقط نمایش رقم‌ها را تغییر می‌دهد؛ در آرگومان‌های عددی دستورها،
-مانند \code{\textbackslash setcounter\{section\}\{3\}}، از رقم لاتین استفاده کنید.
-\end{sloppypar}
-
-دستورهای عدد به حروف دو گونه‌اند: یکی نام شمارنده و دیگری مقدار
-مستقیم را می‌گیرد:
-
-\begin{center}
-    \begin{tabularx}{\linewidth}{@{}llX@{}}
-        \toprule
-        نام شمارنده & مقدار مستقیم & نمایش \\
-        \midrule
-        \latinverb|\harfi{section}| & \latinverb|\harfinumeral{3}| & الفبای فارسی: \harfinumeral{3} \\
-        \latinverb|\adadi{section}| & \latinverb|\adadinumeral{11}| & عدد به حروف: \adadinumeral{11} \\
-        \latinverb|\tartibi{section}| & \latinverb|\tartibinumeral{4}| & ترتیبی: \tartibinumeral{4} \\
-        \latinverb|\Abjad{section}| & \latinverb|\Abjadnumeral{7}| & ترتیب ابجد: \Abjadnumeral{7} \\
-        \latinverb|\abjad{section}|
-        & 
-        \latinverb|\abjadnumeral{12}| & 
-        مقدار ابجد: \abjadnumeral{12} \\
-        \bottomrule
-    \end{tabularx}
-\end{center}
+    برای کار با تاریخ‌های ثابت، تبدیل میان گاه‌شماری‌ها و
+    قالب‌بندی بیشتر، قسمت \manualref{babel}{dates} راهنمای
+    \code{Babel} یا بستهٔ \code{datemultical} را ببینید.
 
 
-\verb|\harfi| مقادیر ۱ تا ۳۲، \verb|\Abjad| مقادیر ۱ تا ۲۸
-و \verb|\abjad| مقدارها را تا ۱۹۹۹ می‌پذیرند. \verb|\adadi|
-و \verb|\tartibi| برای اعداد صحیح نامنفی تا ۹۹۹٬۹۹۹٬۹۹۹ هستند؛
-خروجی صفر، «صفر» و «صفرم» است.
+    \section{عنوان‌های سند و نام‌های فارسی دستورها}
+    \label{sec:persian-labels}
 
-برای شمارهٔ قسمت و صفحه، مثلاً بنویسید:
-\begin{minted}{latex}
-    \renewcommand{\thesection}{\harfi{section}}
-    \pagenumbering{harfi}
-\end{minted}
-\begin{sloppypar}
-\verb|\pagenumbering| شمارهٔ صفحه را از نو آغاز می‌کند؛ برای شماره‌گذاری
-عددی، آرگومان آن را \code{arabic} قرار دهید. \verb|\alph| و
-\verb|\Alph| در فارسی حروف ابجد و در انگلیسی حروف لاتین می‌دهند.
-\end{sloppypar}
+    \subsection{عنوان‌های فارسی در خروجی}
+    \label{sec:captions}
 
-فهرست‌ها با \code{itemize} و \code{enumerate} ساخته می‌شوند.
-با بارگذاری \code{enumitem} پیش از \code{unipersian} می‌توان
-شمارهٔ فهرست را نیز ترتیبی کرد:
-\begin{minted}{latex}
-    \begin{enumerate}[label=\tartibi*.]
-        \item نخستین مورد
-        \item دومین مورد
-    \end{enumerate}
-\end{minted}
+    بستهٔ \code{UniPersian} ترجمهٔ فارسی عنوان‌های استاندارد \LaTeX
+    و اصطلاحات برخی بسته‌ها و کلاس‌های پرکاربرد را فراهم می‌کند. این ترجمه‌ها شامل عنوان‌هایی مانند «فهرست
+    مطالب»، «شکل»، «جدول»، «منابع»، «نمایه» و «واژه‌نامه» است.
 
-\verb|\today| تاریخ روز را با تنظیمات زبان فعال و
-\verb|\latintoday| آن را در زبان لاتینِ انتخاب‌شده نمایش می‌دهد.
-برای تاریخ ثابت، تبدیل تقویم و قالب‌بندی بیشتر، امکانات تاریخ
-\code{Babel}
- در قسمت
- \manualref{babel}{dates} 
-راهنمای آن، یا بستهٔ
-\code{datemultical} را ببینید.
+    ترجمه‌های مرتبط با هر بسته یا کلاس، در صورت بارگذاری آن به صورت شرطی
+    فعال می‌شوند. برای نمونه، بسته‌های \code{algorithm},
+    \code{hyperref}, \code{listings} و
+    \code{minitoc}، و همچنین کلاس \code{beamer}، از این
+    قابلیت پشتیبانی می‌کنند.
 
-    \section{فارسی‌سازی عناوین و اصطلاحات}
-بستهٔ \code{UniPersian}، همانند بستهٔ \code{xepersian}،
-ترجمهٔ فارسی عناوین استاندارد \LaTeX و اصطلاحات برخی بسته‌ها و کلاس‌های
-پرکاربرد را فراهم می‌کند. این ترجمه‌ها شامل عنوان‌هایی مانند «فهرست
-مطالب»، «شکل»، «جدول»، «منابع»، «نمایه» و «واژه‌نامه» است.
+    عنوان‌های ثابت تابع زبان فعالی هستند که عنوان در آن ساخته می‌شود،
+    نه صرفاً خطِ متن مجاور. برای این ترجمه‌ها نیازی به گزینهٔ
+    \code{localize} نیست.
 
-ترجمه‌های مرتبط با هر بسته یا کلاس، در صورت بارگذاری آن به صورت شرطی
-فعال می‌شوند. برای نمونه، بسته‌های \code{algorithm},
-\code{hyperref}, \code{listings} و
-\code{minitoc}، و همچنین کلاس \code{beamer}، از این
-قابلیت پشتیبانی می‌کنند.
+    \subsection{نام‌های فارسی در کد سند}
+    \label{sec:localize}
 
+    \UPDescribeOption{localize}{=on/off}
+    این گزینه در \XeTeX و \LuaTeX نام‌های فارسیِ آمادهٔ
+    \code{UniPersian} را فعال می‌کند؛ برای حروف‌چینی متن فارسی نیازی به آن نیست.
+    پیش‌فرض \code{off} است. برای فعال‌کردن این نام‌ها،
+    \code{localize=on} یا به‌اختصار \code{localize} را بنویسید.
+    فعال‌کردن این گزینه در \pdfTeX خطا می‌دهد.
 
-    \section{کدنویسی}
+    برای نمونه، نام فارسیِ زیر همان کار \verb|\textbf| را انجام می‌دهد.
+    نام اصلی دستور هم همچنان قابل استفاده است:
+    \UPDescribePersian{متن‌سیاه}{\UPm{text}}
 
-بستهٔ \code{UniPersian} نمایش قطعه‌کدها و متن‌های با چیدمان ثابت را
-در اسناد فارسی، مستقل از جهت نوشتار متن پیرامون، فراهم می‌کند.
+    \begin{UPExample}[textlang=persian,textdir=ltr,chardir={{\\}{l},{\{}{l},{\}}{l}}]{latex}
+        \documentclass{article}
+        \usepackage[localize]{unipersian}
+        \begin{document}
+            \textbf{متن فارسی}
+            \متن‌سیاه{متن فارسی}
+        \end{document}
+    \end{UPExample}
 
-روش پیشنهادی برای نمایش قطعه‌کدها، استفاده از بستهٔ \code{minted}
-همراه با \LuaTeX است. در این حالت، متن فارسی و لاتین درون کد و
-توضیحات آن به‌صورت طبیعی قابل استفاده است:
+    بعضی کلیدها و مشخص‌کننده‌ها نیز نام فارسی دارند. مثلاً با
+    \code{graphicx} می‌توان پهنای تصویر را با \texttt{[پهنا=2cm]}
+    به‌جای \verb|[width=2cm]| تعیین کرد.
 
-\begin{minted}{latex}
-    \begin{minte||d}{python}
-        # توضیح فارسی
-        print("سلام")
-    \end{minte||d}
-\end{minted}
+    در نمونهٔ زیر، «جدول» نام فارسیِ محیط \code{tabular} است.
+    «ر» (معادل \code{r}) ستون اول را راست‌چین می‌کند و
+    \code{c} ستون دوم را وسط‌چین:
 
-برای تنظیم زبان و جهت کد با گزینه‌های \code{textlang}،
-\code{textdir} و \code{chardir}، قسمت~\manualref{babelbidi}{minted}
-راهنمای \code{BabelBidi} را ببینید.
+    \begin{UPExample}[textlang=persian,textdir=ltr,chardir={{\\}{l},{\{}{l},{\}}{l},{\&}{l}}]{latex}
+        \شروع{جدول}{ر|c}
+        نام & امتیاز \\
+        مریم & ۲۰ \\
+        \پایان{جدول}
+    \end{UPExample}
 
-بستهٔ \code{minted} به پیش‌نیازهای خود نیاز دارد. در صورت نبود این
-پیش‌نیازها، می‌توان از \code{listings} استفاده کرد. در این صورت بستهٔ
-\code{unipersian-listings}
-به‌صورت خودکار بارگذاری می‌شود.
-با \LuaTeX، جهت و فونت کدها مدیریت می‌شود؛ با این‌حال، \code{listings} در پردازش برخی نویسه‌های
-فارسی، از جمله فاصله‌ها، محدودیت‌هایی دارد
-و به
-\code{escapeinside}
-نیاز پیدا می‌کند.
+    برای یافتن نام‌های مشترک، به جدول‌های ۱ تا ۹ در راهنمای \XePersian{}
+    مراجعه کنید: قسمت~\manualref{xepersian}{localize} جدول نام‌های دستورهای
+    \LaTeX را معرفی می‌کند و جدول‌های بعدی نام‌های دیگر و مشخص‌کننده‌های
+    جایگاه و تراز را نشان می‌دهند. برای کلیدها و مقدارهای \code{graphicx}
+    و ویژگی‌های قلم، به‌ترتیب به قسمت‌های~\manualref{xepersian}{localize-graphicx}
+    و~\manualref{xepersian}{localize-fonts} مراجعه کنید.
 
-در صورت استفاده از \XeTeX، برای وارد کردن متن فارسی در
-\code{lstlisting} نیز باید از \code{escapeinside} و دستور
-\verb|\fa| استفاده کرد. در این حالت، \verb|\fa| تنظیمات و
-رنگ‌آمیزی \code{listings} را حفظ می‌کند.
-\begin{minted}{latex}
-    \begin{lstlisting}[language=Python,escapeinside={@}{@}]
-        # @\fa{توضیح فارسی}@
-        print("@\fa{سلام}@")
-    \end{lstlisting}
-\end{minted}
+    برای نام‌گذاری دلخواه، \code{BabelBidi} دو دستور دارد:
+    \verb|\eqcommand| برای دستورها و \verb|\eqenvironment| برای محیط‌ها.
+    برای نمونه، \verb|\eqcommand{نمونه}{textbf}| نام \verb|\نمونه| را برای
+    \verb|\textbf| تعریف می‌کند، حتی اگر \code{localize} خاموش باشد.
+    نحو و کاربرد این دستورها در قسمت~\manualref{babelbidi}{sec:language-aliases}
+    راهنمای \code{BabelBidi} آمده است.
 
+    \section{ساخت نمایهٔ فارسی}
+    \label{sec:index}
 
+    برای ساخت و مرتب‌سازی خودکار نمایهٔ فارسی، بسته را با گزینهٔ
+    \code{quickindex} یا یکی از گونه‌های آن بارگذاری کنید:
 
-اگر به امکانات بسته‌های کدنویسی نیاز ندارید، دستور \verb|\verb| و
-محیط \code{verbatim} نیز برای نمایش متن با چیدمان ثابت در اسناد
-فارسی سازگار شده‌اند و می‌توان از آن‌ها برای کدهای ساده استفاده کرد.
+    \begin{UPSignatures}{ll}
+        \UPDescribeOptionCell{quickindex}{} & \UPDescribeOptionCell{quickindex-variant1}{} \\
+        \UPDescribeOptionCell{quickindex-variant2}{} & \UPDescribeOptionCell{quickindex-variant}{=one/two/three}
+    \end{UPSignatures}
+    بستهٔ \code{makeidx} را بارگذاری کنید و \verb|\makeindex| را در
+    پیش‌گفتار بنویسید. در متن، مدخل‌ها را با \verb|\index{...}| ثبت کنید
+    و \verb|\printindex| را در محل درج نمایه قرار دهید. تفاوت در پردازش
+    مدخل‌هاست: دستور \verb|\makeindex| در سند می‌ماند، اما برنامهٔ بیرونیِ
+    \code{makeindex} را جداگانه اجرا نمی‌کنید. \code{UniPersian} هنگام
+    اجرای \verb|\printindex|، برنامهٔ \code{xindy} را برای مرتب‌سازی
+    مدخل‌ها بر اساس الفبای فارسی فراخوانی می‌کند و نتیجه را درج می‌کند.
 
+    مقدار \code{quickindex-variant} گروه‌بندی مدخل‌هایی را تعیین می‌کند
+    که با «آ» یا «ا» آغاز می‌شوند: با \code{one}، هر دو زیر «ا» می‌آیند؛
+    با \code{two}، «آ» و «ا» گروه‌های جداگانه دارند؛ و با \code{three}،
+    هر دو زیر عنوان «الف» می‌آیند.
+    \code{quickindex-variant1} معادل \code{quickindex-variant=one} است
+    و \code{quickindex} و \code{quickindex-variant2} هر دو معادل
+    \code{quickindex-variant=two} هستند.
 
+    برنامهٔ \code{xindy} و پرونده‌های مرتب‌سازی فارسی آن باید نصب باشند.
+    سند را با گزینهٔ \code{-shell-escape}\footnote{این گزینه به سند اجازهٔ اجرای
+        برنامه‌های بیرونی را می‌دهد؛ آن را فقط برای سندهای قابل اعتماد به کار ببرید.
+        موتور را از همان پوشه‌ای اجرا کنید که پروندهٔ \code{.idx} در آن نوشته
+        می‌شود، زیرا \code{UniPersian} مسیر جداگانه‌ای به \code{xindy} نمی‌دهد.}
+    اجرا کنید تا موتور بتواند \code{xindy} را فراخوانی کند.
+    این گزینه‌ها با کلاس \code{memoir} کار نمی‌کنند؛ این محدودیت به
+    نمایه‌سازیِ خودِ آن کلاس مربوط نیست.
 
+    \UPDescribe{\ifwritexviii}{\quad ... \string\else\quad ... \string\fi}
+    با این شرط می‌توانید اجرای بخشی از کد را به فعال بودن دسترسی
+    نامحدود به دستورهای سیستم وابسته کنید. کد پیش از \verb|\else|
+    فقط در صورت فعال بودن این دسترسی اجرا می‌شود؛ در حالت دسترسی
+    محدود یا غیرفعال، کد پس از \verb|\else| اجرا خواهد شد.
+    وضعیت دسترسی هنگام بارگذاری بسته تعیین می‌شود و در طول اجرای
+    سند دوباره بررسی نمی‌شود. این شرط نصب بودن \code{xindy} یا
+    پرونده‌های مرتب‌سازی فارسی آن را بررسی نمی‌کند.
 
- \section{ارائه‌های فارسی با \code{beamer}}
- 
- بستهٔ \code{UniPersian} با کلاس استاندارد \code{beamer} سازگار
- است. برای ارائه‌های فارسی، استفاده از کلاس \code{beamer-rl}
- همراه با این بسته توصیه می‌شود؛ این کلاس به‌طور ویژه برای
- ارائه‌های راست‌به‌چپ طراحی شده و به \LuaTeX{} نیاز دارد.
- 
- \begin{minted}[chardir={!r}]{latex}
-     \documentclass{beamer-rl}
+    نمونهٔ زیر را از پوشه‌ای اجرا کنید که پروندهٔ نمایه در آن نوشته می‌شود.
+    نام پروندهٔ خودتان را در فرمان اجرا بگذارید. مانند نمونه‌های شروع، باید
+    قلم فارسیِ مناسب نصب باشد. در سندی با ارجاع‌ها یا فهرست مطالب ممکن است
+    اجرای دوباره لازم باشد.
+
+        \begin{UPExample}[chardir={\}l}]{latex}
+            \documentclass{article}
+            \usepackage{makeidx}
+            \usepackage[quickindex]{unipersian}
+            \makeindex
+            \begin{document}
+                \index{آب} آب
+                \printindex
+            \end{document}
+    \end{UPExample}
+    \begin{UPExample}{bash}
+        lualatex -shell-escape my-document.tex
+    \end{UPExample}
+
+    \section{نمایش قطعه‌کد}
+    \label{sec:code}
+
+    \code{UniPersian} نمایش قطعه‌کد و متن با چیدمان ثابت را مستقل از
+    جهت نوشتار متن پیرامون فراهم می‌کند. برای نمونهٔ ساده، دستور
+    \verb|\verb| و محیط \code{verbatim} کافی‌اند. برای رنگ‌آمیزی و
+    تنظیمات بیشتر، یکی از دو روش زیر را انتخاب کنید.
+
+    \subsection{قطعه‌کد با minted}
+    \label{sec:minted}
+
+    روش پیشنهادی برای نمایش قطعه‌کد، استفاده از \code{minted} با
+    \LuaLaTeX{} است. در این حالت می‌توان متن فارسی و لاتین را درون
+    کد و توضیحات آن نوشت:
+
+    \begin{UPExample}{latex}
+        \begin{minted}{python}
+            # توضیح فارسی
+            print("سلام")
+        \end{minted}
+    \end{UPExample}
+
+    برای تنظیم زبان و جهت کد با گزینه‌های \code{textlang}،
+    \code{textdir} و \code{chardir}، قسمت~\manualref{babelbidi}{sec:minted}
+    راهنمای \code{BabelBidi} را ببینید.
+
+    پیش از اجرای نمونه، \code{minted} را بارگذاری کنید و پیش‌نیازهای
+    نسخهٔ نصب‌شدهٔ آن را فراهم کنید؛ راهنمای بسته در
+    \href{https://ctan.org/pkg/minted}{صفحهٔ \code{minted} در \code{CTAN}}
+    در دسترس است. در \XeLaTeX{} بهتر است بسته‌های قطعه‌کد را پیش از
+    \code{unipersian} بارگذاری کنید (قسمت~\ref{sec:install}).
+
+    \subsection{قطعه‌کد با listings}
+    \label{sec:listings}
+
+ اگر پیش‌نیازهای \code{minted} در دسترس نیست، می‌توانید از
+ \code{listings} استفاده کنید. با بارگذاری \code{listings}،
+ زیربستهٔ \code{unipersian-listings} به‌طور خودکار بارگذاری
+ می‌شود و پشتیبانی فارسی را فراهم می‌کند. ترتیب بارگذاری
+ این دو بسته اهمیتی ندارد. این زیربسته با زی‌پرشین نیز
+ قابل استفاده است؛ در اسناد مبتنی بر زی‌پرشین باید آن را
+ صریحاً بارگذاری کنید.
+
+ \begin{UPExample}{latex}
+     \usepackage{listings}
      \usepackage{unipersian}
-     
-     \begin{document}
-         \begin{frame}
-             سلام دنیا!
-         \end{frame}
-     \end{document}
- \end{minted}
- 
- استفاده از کلاس استاندارد \code{beamer} نیز امکان‌پذیر است.
- اصلاحات چیدمان این کلاس در قسمت~\manualref{babelbidi}{patches}
- راهنمای \code{BabelBidi} آمده است.
+ \end{UPExample}
 
+    در \LuaTeX، جهت و قلم کدها مدیریت می‌شود؛ بااین‌حال، \code{listings}
+    در پردازش بعضی نویسه‌ها، مانند فاصله در متن فارسی، محدودیت‌هایی دارد.
+    دستور \verb|\fa| در نمونهٔ بعدی به خانوادهٔ تک‌عرض فارسی نیاز دارد
+    و با \pdfLaTeX{} قابل استفاده نیست.
 
+    \UPDescribe{\fa}{\UPm{text}}
+    برای وارد کردن متن فارسی در \code{lstlisting} می‌توان از
+    \code{escapeinside} و دستور \verb|\fa| زیربستهٔ
+    \code{unipersian-listings} استفاده کرد. در این حالت، \verb|\fa|
+    تنظیمات و رنگ‌آمیزی \code{listings} را حفظ می‌کند.
+    \begin{UPExample}{latex}
+        \begin{lstlisting}[language=Python,escapeinside={@}{@}]
+            # @\fa{توضیح فارسی}@
+            print("@\fa{سلام}@")
+        \end{lstlisting}
+    \end{UPExample}
 
-    \section{محدودیت‌های فعلی}
+    اگر \code{unipersian-listings} را پس از زی‌پرشین بارگذاری کنید،
+    در آغاز سند در صورت نیاز قلمی برای متن تک‌عرض فارسی انتخاب می‌شود.
 
-نسخه‌ی فعلی هنوز کامل نیست و چند محدودیت شناخته‌شده دارد.
+    \section{ساخت ارائهٔ فارسی با \code{beamer}}
+    \label{sec:slides}
 
-مهم‌ترین موارد عبارت‌اند از:
+    بستهٔ \code{UniPersian} را می‌توان با کلاس استاندارد \code{beamer}
+    به کار برد. برای چیدمان راست‌به‌چپِ ارائه‌های فارسی، کلاس
+    \code{beamer-rl} توصیه می‌شود؛ این کلاس بخشی از \code{UniPersian}
+    نیست، باید جداگانه نصب شود و به \LuaTeX نیاز دارد.
 
-\begin{enumerate}
-    \item همه‌ی قابلیت‌های \code{xepersian} هنوز پیاده‌سازی نشده‌اند.
-    \item سازگاری با همهٔ بسته‌های جانبی \LaTeX{} تضمین نشده است.
-\end{enumerate}
+    \Needspace{10\baselineskip}
+    \begin{UPExample}[chardir={!r}]{latex}
+        \documentclass{beamer-rl}
+        \usepackage{unipersian}
 
+        \begin{document}
+            \begin{frame}
+                سلام دنیا!
+            \end{frame}
+        \end{document}
+    \end{UPExample}
 
-    \section{گزارش مشکلات}
+    برای کلاس استاندارد \code{beamer}، توضیح اصلاح چیدمان جعبه‌های گرد
+    در \LuaLaTeX{} در قسمت~\manualref{babelbidi}{sec:lualatex-patches}
+    راهنمای \code{BabelBidi} آمده است.
 
-هنگام گزارش یک مشکل، لطفاً اطلاعات زیر را ارائه کنید:
+    \section{رسم پرچم شیر و خورشید با \code{uperflag}}
+    \label{sec:uperflag}
 
-\begin{enumerate}
-    \item موتور \TeX{} و نسخه‌ی آن.
-    \item نسخه‌ی \LaTeX{}.
-    \item نسخه‌ی بسته‌ی \code{UniPersian}.
-    \item یک مثال حداقلی قابل اجرا (MWE).
-    \item در صورت امکان، متن کامل خطا.
-\end{enumerate}
+    زیربستهٔ مستقل \code{uperflag} خودکار بارگذاری نمی‌شود و به
+    \LuaLaTeX{} نیاز دارد. آن را می‌توان بدون بارگذاری \code{unipersian}
+    به کار برد:
+    \begin{UPExample}{latex}
+        \documentclass{article}
+        \usepackage{uperflag}
+        \begin{document}
+            \uperflag[30mm]
+        \end{document}
+    \end{UPExample}
 
-\Needspace{5\baselineskip}
-برای مثال:
+    \UPDescribe{\uperflag}{\UPo{width}}
+    دستور \verb|\uperflag| پرچم را با حفظ نسبت اندازه‌ها رسم می‌کند.
+    آرگومان اختیاری عرض پرچم است (در این نمونه ۳۰ میلی‌متر).
+    اگر آن را ننویسید، عرض پیش‌فرض \code{112mm} خواهد بود.
 
+    \section{اطلاعات پروژه}
+    \label{sec:project}
 
-\begin{minted}{text}
-    Engine: LuaTeX
-    LaTeX: TeX Live 2026
-    UniPersian: |\pkgmeta[version]{unipersian}|
-\end{minted}
+    \subsection{نگهدارنده و گزارش مشکلات}
+    \label{sec:reporting-issues}
+    \label{sec:author}
 
+    بستهٔ \code{UniPersian} توسط \textbf{عامر آمیخته} توسعه داده و
+    نگهداری می‌شود. کد منبع، آزمون‌ها و سامانهٔ گزارش مشکلات در مخزن پروژه
+    در دسترس‌اند:
 
-برای بررسی یک مشکل، یک مثال کوچک و قابل بازتولید
-بسیار مفیدتر از یک سند بزرگ است.
+    \begin{center}
+        \url{https://github.com/gambi-shah/unipersian}
+    \end{center}
 
+    برای گزارش مشکل، یک مثال حداقلی و کامل (MWE) که مشکل را بازتولید کند
+    به‌همراه متن پیام خطا کافی است. اگر اطلاعات بیشتری در دسترس دارید،
+    موتور و نسخهٔ آن، نسخه‌های \code{UniPersian} و بسته‌های مرتبط، نتیجهٔ
+    مورد انتظار و واقعی، و تصویر یا PDF خروجی را نیز بیفزایید؛ این اطلاعات
+    پیگیری مشکل را آسان‌تر می‌کنند. گزارش را در
+    \href{https://github.com/gambi-shah/unipersian/issues}
+    {سامانهٔ گزارش مشکلات پروژه}
+    ارسال کنید. فایل‌های آزمون برای توسعه و عیب‌یابی‌اند و بخشی از رابط
+    عمومی بسته نیستند.
 
+    \Needspace{10\baselineskip}
+    برای نمونه، یک گزارش کامل می‌تواند چنین اطلاعاتی داشته باشد:
 
-    \section{مجوز}
+    \begin{UPExample}[escapeinside=||]{text}
+        Engine: LuaTeX 1.23
+        TeX distribution: TeX Live 2026
+        UniPersian: |\pkgmeta[version]{unipersian}|
+        BabelBidi: |\pkgmeta[version]{babelbidi}|
+        Babel: |\pkgmeta[version]{babel}|
+        Expected: the note remains in the outer margin
+        Actual: Package ... Error: ...
+    \end{UPExample}
 
-بسته‌ی \code{UniPersian} تحت مجوز
-\lr{LaTeX Project Public License (LPPL)}
-نسخه‌ی \lr{1.3c} یا جدیدتر منتشر می‌شود.
-متن کامل مجوز در فایل \code{LICENSE} موجود است.
+    \subsection{مجوز و اعتبار طرح جلد}
+    \label{sec:license}
 
+    بستهٔ \code{UniPersian} تحت مجوز
+    \lr{LaTeX Project Public License (LPPL)}
+    نسخهٔ \lr{1.3c} یا جدیدتر منتشر می‌شود.
+    متن کامل مجوز در فایل \code{LICENSE} موجود است.
 
-\section{نویسنده و نگهدارنده}
-
-بسته‌ی \code{UniPersian} در حال حاضر توسط
-\textbf{عامر آمیخته}
-نگهداری و توسعه داده می‌شود.
-
-کد منبع، نسخه‌های توسعه و امکان گزارش مشکلات در مخزن پروژه در دسترس
-است:
-
-\hfill \url{https://github.com/gambi-shah/unipersian}
+    طرح برداریِ پرچم شیر و خورشید روی جلد با بستهٔ \code{uperflag} رسم شده است.
+    این طرح از
+    \href{https://commons.wikimedia.org/wiki/File:State_flag_of_Iran_(1964\%E2\%80\%931980).svg}{ویکی‌انبار}
+    گرفته شده و به \lr{Sodacan, Pouya, Jooja, ConflictFan} نسبت داده شده است.
 
 \end{document}

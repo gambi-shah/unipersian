@@ -1,0 +1,62 @@
+% Compile with XeLaTeX and LuaLaTeX.
+\documentclass{article}
+% Define \graphicfirst before input to check the other load order.
+\ifdefined\graphicfirst\usepackage{graphicx}\fi
+\ifdefined\floatfirst\usepackage{float}\fi
+\ifdefined\tabularyfirst\usepackage{tabulary}\fi
+\usepackage[localize]{unipersian}
+\ifdefined\tabularyfirst\else\usepackage{tabulary}\fi
+\ifdefined\graphicfirst\else\usepackage{graphicx}\fi
+\ifdefined\floatafter\usepackage{float}\fi
+\setpersiantextfont[ضریب=1]{Amiri}
+\eqcommand{نمونه}{textbf}
+\eqcommand{شمارنمونه}{newcount}
+\eqenvironment{نقلنمونه}{quote}
+% An environment loaded after its Persian alias can still have a starred form.
+\eqenvironment{دیرنمونه}{lateexample}
+\newenvironment{lateexample}{}{}
+\newenvironment{lateexample*}{\def\lateexamplestar{yes}}{}
+\شمارنمونه\testcount
+\testcount=42
+\ifnum\testcount=42\else\errmessage{Primitive alias failed}\fi
+\makeatletter
+\newcommand\checkfloatposition{%
+  \long\edef\expectedfloat{\detokenize{tp}}%
+  \ifx\@fps\expectedfloat\else\errmessage{Float position was not translated}\fi}
+\newcommand\checkpositionboxes[2]{%
+  \setbox0=\hbox{#1}\setbox2=\hbox{#2}%
+  \ifdim\ht0=\ht2\else\errmessage{Position height differs}\fi
+  \ifdim\dp0=\dp2\else\errmessage{Position depth differs}\fi}
+\makeatother
+\begin{document}
+\checkpositionboxes{\parbox[t]{2cm}{first\\second}}{\parbox[ب]{2cm}{first\\second}}
+\checkpositionboxes{\parbox[b]{2cm}{first\\second}}{\parbox[ز]{2cm}{first\\second}}
+\checkpositionboxes{\begin{minipage}[t]{2cm}first\\second\end{minipage}}{\begin{minipage}[ب]{2cm}first\\second\end{minipage}}
+\checkpositionboxes{\begin{tabular}[b]{c}first\\second\end{tabular}}{\begin{tabular}[ز]{c}first\\second\end{tabular}}
+\begin{LTR}
+\checkpositionboxes{\begin{tabulary}{8cm}{CLRJ}one & two & three & four\end{tabulary}}{\begin{tabulary}{8cm}{سفات}one & two & three & four\end{tabulary}}
+\end{LTR}
+\checkpositionboxes{\begin{tabulary}{8cm}{CLRJ}one & two & three & four\end{tabulary}}{\begin{tabulary}{8cm}{سفات}one & two & three & four\end{tabulary}}
+\بخش*{عنوان بدون شماره}
+\نمونه{فارسی} \متن‌پارسی{سلام}
+\begin{نقلنمونه}متن نقل قول\end{نقلنمونه}
+\begin{دیرنمونه*}\ifdefined\lateexamplestar\else\errmessage{Late starred alias missing}\fi\end{دیرنمونه*}
+\begin{پارسی*}پاراگراف یک.\par پاراگراف دو.\end{پارسی*}
+\includegraphics[پهنا=1cm,بی‌اضافه=درست,زاویه=5,مبدا=چب]{example-image}
+\begin{tabular}{رچو} الف & ب & ج \\ \end{tabular}
+\parbox[ب]{2cm}{نمونه}
+\begin{شکل*}\centering نمونهٔ محیط ستاره‌دار\end{شکل*}
+\begin{شکل}[بص]\checkfloatposition نمونهٔ شناور\end{شکل}
+\ifdefined\floatfirst
+  \begin{شکل}[آ]شناور با جایگاه دقیق\end{شکل}
+\fi
+\ifdefined\floatafter
+  \begin{شکل}[آ]شناور با جایگاه دقیق\end{شکل}
+\fi
+\begin{همانطورکه‌هست}
+  alpha beta % literal
+\پایان{همانطورکه‌هست}
+\begin{همانطورکه‌هست*}
+  alpha beta
+\پایان{همانطورکه‌هست*}
+\end{document}

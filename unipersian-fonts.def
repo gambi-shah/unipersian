@@ -1,6 +1,4 @@
-% unipersian-fonts.def
-%
-% UniPersian: Persian language support for LaTeX.
+% unipersian-fonts.def: Persian font support for UniPersian.
 %
 % Copyright (C) 2026 Amer Amikhteh
 %
@@ -24,16 +22,49 @@
 
 
 \ProvidesFile{unipersian-fonts.def}
-[2026/10/18 v0.3.0 Common definitions for fonts in XeTeX and LuaTeX]
+[2026/12/04 v1.0.0 Persian font definitions for XeTeX and LuaTeX]
 
 
 
 \makeatletter
 
+% Register Persian as an OpenType Arabic script.
+\newfontscript{Persian}{arab}
+
 
 \ifLuaTeX
     \fontfallback{english}{persian}
     \fontfallback{persian}{english}
+    \AddToHook{begindocument/end}{%
+        \@ifpackageloaded{xy}{%
+            \global\let\glb@currsize\@empty
+            \directlua{
+                if Babel.numbers then
+                local original = Babel.numbers
+                Babel.numbers = function(head)
+                local saved = {}
+                for item in node.traverse_id(node.id('glyph'), head) do
+                if item.char >= 48 and item.char <= 57 then
+                local f = font.getfont(item.font)
+                if f and f.name and string.sub(f.name, 1, 2) == 'xy' then
+                local locale = node.has_attribute(item, Babel.attr_locale)
+                if locale then
+                table.insert(saved, {item, locale})
+                node.set_attribute(item, Babel.attr_locale, \number\bbl@id@@english)
+                end
+                end
+                end
+                end
+                head = original(head)
+                for _, entry in ipairs(saved) do
+                node.set_attribute(entry[1], Babel.attr_locale, entry[2])
+                end
+                return head
+                end
+                end
+            }%
+        }{}%
+    }%
 \fi
 
 % --------------------------------------
@@ -73,9 +104,13 @@
 }
 
 
-\DeclareDocumentCommand \defpersianfont { m o m }
+\DeclareDocumentCommand \defpersianfont { m O{} m  }
 {
-    \newfontfamily#1{#3}[Script=Arabic,Renderer=Harfbuzz,#2]
+    \ifLuaTeX
+        \newfontfamily#1{#3}[Script=Arabic,Renderer=Harfbuzz,#2]
+    \else
+        \newfontfamily#1{#3}[Script=Arabic,#2]
+    \fi
 }
 
 % ------------------------------------------
@@ -117,11 +152,56 @@
 }
 
 
-\DeclareRobustCommand\persianttfamily{%
-    \not@math@alphabet\persianttfamily\mathpersiantt
-    \fontfamily\persianttdefault
-    \selectfont
+% Resolve a Persian family without switching language or ending a paragraph.
+\def\uper@persian@font#1#2#3{%
+    \begingroup
+    \def\languagename{persian}%
+    \ifcsname bbl@#1dflt@persian\endcsname
+        \bbl@ifunset{bbl@lsys@persian}{%
+            \bbl@id@assign\bbl@provide@lsys{persian}}{}%
+        \def\bbl@cl##1{\csname bbl@##1@persian\endcsname}%
+        \expandafter\bbl@font@set\csname bbl@#1dflt@persian\endcsname#2#3%
+    \fi
+    \edef\uper@next{\endgroup\noexpand\fontfamily{#2}\noexpand\selectfont}%
+    \uper@next
 }
+\DeclareRobustCommand\persiansffamily{%
+    \not@math@alphabet\persiansffamily\relax
+    \uper@persian@font{sf}\sfdefault\sffamily}
+\DeclareRobustCommand\persianttfamily{%
+    \not@math@alphabet\persianttfamily\relax
+    \uper@persian@font{tt}\ttdefault\ttfamily}
+\DeclareTextFontCommand{\textpersiansf}{\persiansffamily}
+\DeclareTextFontCommand{\textpersiantt}{\persianttfamily}
+
+% Additional Persian font families are independent of Babel's rm/sf/tt.
+\ExplSyntaxOn
+\cs_new_protected:Npn \uper_set_extra_font:nnn #1#2#3
+{
+    \fontspec_set_family:Nnn \l_tmpa_tl {Script=Arabic,#2} {#3}
+    \cs_gset:cpx {#1 default} {\l_tmpa_tl}
+}
+\NewDocumentCommand \setiranicfont { O{} m }
+{\uper_set_extra_font:nnn {iranic} {#1} {#2}}
+\NewDocumentCommand \setnavarfont { O{} m }
+{\uper_set_extra_font:nnn {navar} {#1} {#2}}
+\NewDocumentCommand \setpookfont { O{} m }
+{\uper_set_extra_font:nnn {pook} {#1} {#2}}
+\NewDocumentCommand \setsayehfont { O{} m }
+{\uper_set_extra_font:nnn {sayeh} {#1} {#2}}
+\ExplSyntaxOff
+\providecommand\iranicdefault{\rmdefault}
+\providecommand\navardefault{\rmdefault}
+\providecommand\pookdefault{\rmdefault}
+\providecommand\sayehdefault{\rmdefault}
+\DeclareRobustCommand\iranicfamily{\fontencoding{TU}\fontfamily\iranicdefault\selectfont}
+\DeclareRobustCommand\navarfamily{\fontencoding{TU}\fontfamily\navardefault\selectfont}
+\DeclareRobustCommand\pookfamily{\fontencoding{TU}\fontfamily\pookdefault\selectfont}
+\DeclareRobustCommand\sayehfamily{\fontencoding{TU}\fontfamily\sayehdefault\selectfont}
+\DeclareTextFontCommand{\textiranic}{\iranicfamily}
+\DeclareTextFontCommand{\textnavar}{\navarfamily}
+\DeclareTextFontCommand{\textpook}{\pookfamily}
+\DeclareTextFontCommand{\textsayeh}{\sayehfamily}
 
 
 

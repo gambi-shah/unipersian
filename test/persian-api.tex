@@ -1,0 +1,93 @@
+% Compile with XeLaTeX or LuaLaTeX; define \UseUnicodeMath before input
+% to test the same digit settings with unicode-math.
+\documentclass{article}
+\year=2024 \month=3 \day=20
+\ifdefined\UseUnicodeMath\usepackage{unicode-math}\fi
+\usepackage{unipersian}
+\ifdefined\UseLateUnicodeMath\usepackage{unicode-math}\fi
+\setpersiantextfont{Amiri}
+\setpersiansansfont[Scale=1]{Amiri}
+\setpersianmonofont[Scale=1]{Amiri}
+\setiranicfont[Scale=1]{Amiri}
+\setnavarfont{Amiri}
+\setpookfont{Amiri}
+\setsayehfont{Amiri}
+\defpersianfont\samplepersianfont{Amiri}
+\setmathdigitfont{Amiri}
+\setmathsfdigitfont[Scale=1]{Amiri}
+\setmathttdigitfont{Amiri}
+\makeatletter
+\newcommand\assertlanguage[1]{%
+  \bbl@ifsamestring{\languagename}{#1}{}{\errmessage{Unexpected language}}}
+\newcommand\checkfont[1]{%
+  \begingroup#1\assertlanguage{english}\ifx\f@family\@empty
+    \errmessage{Persian font family is empty}\fi\endgroup}
+\newcommand\assertdifferent[2]{%
+  \ifnum#1=#2\relax\errmessage{Math digit font did not change}\fi}
+\newcommand\assertequal[2]{%
+  \ifnum#1=#2\relax\else\errmessage{Math digit setting leaked}\fi}
+\makeatother
+\begin{document}
+\assertequal{\persianyear}{1403}
+\assertequal{\persianmonth}{1}
+\assertequal{\persianday}{1}
+\selectlanguage{persian}
+\makeatletter
+\begingroup\rmfamily\xdef\api@family{\f@family}\endgroup
+\selectlanguage{english}
+\begingroup\persianfont
+  \ifx\api@family\f@family\else
+    \errmessage{persianfont selected the wrong family}\fi
+  \assertlanguage{english}
+\endgroup
+\makeatother
+\selectlanguage{english}
+English \checkfont\persianfont\checkfont\persiansffamily
+\checkfont\persianttfamily\checkfont\iranicfamily\checkfont\navarfamily
+\checkfont\pookfamily\checkfont\sayehfamily\checkfont\samplepersianfont
+\textpersiansf{نمونه} \textpersiantt{نمونه} \textiranic{نمونه}
+\textnavar{نمونه} \textpook{نمونه} \textsayeh{نمونه}.
+\assertlanguage{english}
+\begin{persian}
+\assertlanguage{persian}
+پاراگراف اول.\par پاراگراف دوم.
+\end{persian}
+\assertlanguage{english}
+\begin{itemize}
+  \item English
+  \begin{persianitems}\item فارسی
+    \begin{enumerate}\item تو در تو\end{enumerate}
+  \end{persianitems}
+  \begin{parsiitems}\item فارسی\end{parsiitems}
+\end{itemize}
+\assertlanguage{english}
+\DefaultMathDigits
+$\xdef\apidefault{\the\Umathcodenum`1}1$
+\PersianMathDigits
+$\xdef\apipersian{\the\Umathcodenum`1}%
+ \assertdifferent\apidefault\apipersian 1$
+\AutoMathDigits
+$\assertequal{\the\Umathcodenum`1}{\apidefault}1$
+\begin{persian}
+$\assertequal{\the\Umathcodenum`1}{\apipersian}1$
+\[\assertequal{\the\Umathcodenum`1}{\apipersian}1\]
+{\DefaultMathDigits $\assertequal{\the\Umathcodenum`1}{\apidefault}1$}
+$\assertequal{\the\Umathcodenum`1}{\apipersian}1$
+\end{persian}
+\DefaultMathDigits
+$\mathsf{\xdef\basicsf{\the\Umathcodenum`1}1}%
+ \mathtt{\xdef\basictt{\the\Umathcodenum`1}1}$
+\PersianMathDigits
+$\mathsf{\xdef\persiansf{\the\Umathcodenum`1}1}%
+ \mathtt{\xdef\persiantt{\the\Umathcodenum`1}1}$
+\assertdifferent\basicsf\persiansf
+\assertdifferent\basictt\persiantt
+\AutoMathDigits
+$\mathsf{\assertequal{\the\Umathcodenum`1}\basicsf 1}%
+ \mathtt{\assertequal{\the\Umathcodenum`1}\basictt 1}$
+\begin{persian}
+$\mathsf{\assertequal{\the\Umathcodenum`1}\persiansf 1}%
+ \mathtt{\assertequal{\the\Umathcodenum`1}\persiantt 1}$
+\prq متن\plq
+\end{persian}
+\end{document}

@@ -1,6 +1,4 @@
-% unipersian-listings-fallback.def
-%
-% UniPersian: Persian language support for LaTeX.
+% unipersian-listings-fallback.def: Persian monospaced font fallback.
 %
 % Copyright (C) 2026 Amer Amikhteh
 %
@@ -22,8 +20,9 @@
 %
 % The current maintainer of this work is Amer Amikhteh.
 
+
 \ProvidesFile{unipersian-listings-fallback.def}
-[2026/09/08 v0.1.0 Persian monospaced font fallback for xepersian]
+[2026/12/04 v0.1.1 Persian monospaced font fallback for xepersian]
 
 % This file only tries to find a suitable Persian monospaced font when the user has not set \setpersianmonofont.
 % The file does not change any fonts when loaded and only applies a fallback at BeginDocument
@@ -191,17 +190,14 @@
     }
 }
 
-\NewDocumentCommand{\XepersianMonoFallbackSetup}{}
-{
-    \xpmf_setup:
-}
+\cs_new_eq:NN \uper@listings@fallbacksetup \xpmf_setup:
 
 
 \ExplSyntaxOff
 
 \AtBeginDocument
 {
-    \XepersianMonoFallbackSetup
+    \uper@listings@fallbacksetup
 }
 
 \endinput

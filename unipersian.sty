@@ -1,4 +1,4 @@
-% Unipersian: Persian language support for LaTeX.
+% unipersian.sty: Persian language support for LaTeX.
 %
 % Copyright (C) 2026 Amer Amikhteh
 %
@@ -18,15 +18,16 @@
 %
 % The current maintainer of this work is Amer Amikhteh.
 %
-% This package consists of the file unipersian.sty and the files
-% distributed with it.
+% The UniPersian distribution includes this package, its definition files,
+% the accompanying unipersian-listings and uperflag packages, and the
+% documentation and other files distributed with them.
 
 
 
 \NeedsTeXFormat{LaTeX2e}
 
 \ProvidesPackage{unipersian}
-[2026/10/26 v0.3.0 Persian support for pdfTeX, XeTeX, and LuaTeX]
+[2026/12/04 v1.0.0 Persian support for pdfTeX, XeTeX, and LuaTeX]
 
 \RequirePackage{xparse}
 \RequirePackage{xkeyval}
@@ -51,6 +52,57 @@
 % ------------------------------------------
 
 \def\uper@encodings{}
+
+\def\uper@quickindex{}
+\DeclareOptionX{quickindex}{\def\uper@quickindex{2}}
+\DeclareOptionX{quickindex-variant1}{\def\uper@quickindex{1}}
+\DeclareOptionX{quickindex-variant2}{\def\uper@quickindex{2}}
+\DeclareOptionX{quickindex-variant}[two]{%
+    \def\uper@option@value{#1}%
+    \def\uper@option@one{one}%
+    \def\uper@option@two{two}%
+    \def\uper@option@three{three}%
+    \ifx\uper@option@value\uper@option@one
+        \def\uper@quickindex{1}%
+    \else\ifx\uper@option@value\uper@option@two
+            \def\uper@quickindex{2}%
+        \else\ifx\uper@option@value\uper@option@three
+                \def\uper@quickindex{3}%
+            \else
+                \PackageError{unipersian}{Unknown quickindex variant '#1'}{Use one, two or three.}%
+            \fi\fi\fi
+}
+
+\newif\ifuper@kashida
+\DeclareOptionX{Kashida}[on]{%
+    \def\uper@option@value{#1}%
+    \def\uper@option@on{on}%
+    \def\uper@option@off{off}%
+    \ifx\uper@option@value\uper@option@on
+        \uper@kashidatrue
+    \else\ifx\uper@option@value\uper@option@off
+            \uper@kashidafalse
+        \else
+            \PackageError{unipersian}{Unknown Kashida value '#1'}{Use on or off.}%
+        \fi\fi
+}
+
+\newif\ifuper@localize
+\DeclareOptionX{localize}[on]{%
+    \def\uper@option@value{#1}%
+    \def\uper@option@on{on}%
+    \def\uper@option@off{off}%
+    \ifx\uper@option@value\uper@option@on
+        \uper@localizetrue
+    \else\ifx\uper@option@value\uper@option@off
+            \uper@localizefalse
+        \else
+            \PackageError{unipersian}{Unknown localize value '#1'}{Use on or off.}%
+        \fi\fi
+}
+
+\newif\ifuper@shahanshahi
+\DeclareOptionX{shahanshahi}{\uper@shahanshahitrue}
 
 \DeclareOptionX{encodings}{%
     \edef\uper@encodings{%
@@ -123,11 +175,168 @@
 \fi
 
 
+\ifuper@kashida
+    \ifPDFTeX
+        \PackageError{unipersian}{The Kashida option requires XeTeX or LuaTeX}%
+        {Use a Unicode engine for Arabic-script justification.}%
+    \else
+        \input{unipersian-kashida.def}%
+    \fi
+\fi
+
 % ------------------------------------------
 % Load package components
 % ------------------------------------------
 \input{unipersian-numerals.def}
 \input{unipersian-captions.def}
+\makeatletter
+
+% ------------------------------------------
+% XePersian logo
+% ------------------------------------------
+
+\ProvideDocumentCommand{\XePersian}{}{%
+    \bbd@logo@latin{\bbd@xetex@logo{0}{Persian}}%
+}
+\ExplSyntaxOn
+\ior_new:N \l_uper_xepersian_info_ior
+\seq_new:N \l_uper_xepersian_info_seq
+\file_if_exist:nT {xepersian.sty}
+  {
+    \ior_open:Nn \l_uper_xepersian_info_ior {xepersian.sty}
+    \ior_str_map_inline:Nn \l_uper_xepersian_info_ior
+      {
+        \regex_extract_once:nnNT {\A\s*\\def\\xepersian\@version\s*\{([^\}]+)\}} {#1} \l_uper_xepersian_info_seq
+          {
+            \cs_if_exist:NF \xepersianversion
+              {\cs_gset:Npx \xepersianversion {\exp_not:N \ensuremath {\seq_item:Nn \l_uper_xepersian_info_seq {2}}}}
+          }
+        \regex_extract_once:nnNT {\A\s*\\def\\xepersiandate\s*\{([^\}]+)\}} {#1} \l_uper_xepersian_info_seq
+          {
+            \cs_if_exist:NF \xepersiandate
+              {\cs_gset:Npx \xepersiandate {\seq_item:Nn \l_uper_xepersian_info_seq {2}}}
+          }
+        \bool_lazy_and:nnT {\cs_if_exist_p:N \xepersianversion} {\cs_if_exist_p:N \xepersiandate}
+          {\ior_map_break:}
+      }
+    \ior_close:N \l_uper_xepersian_info_ior
+  }
+\ExplSyntaxOff
+\providecommand*{\xepersianversion}{XePersian version unavailable}
+\providecommand*{\xepersiandate}{XePersian date unavailable}
+\AddToHook{package/hyperref/after}{%
+    \pdfstringdefDisableCommands{\def\XePersian{XePersian}}%
+}
+
+% XePersian's conditional is true only for unrestricted shell escape.
+\RequirePackage{shellesc}
+\@ifundefined{ifwritexviii}{%
+    \newif\ifwritexviii
+    \ifnum\ShellEscapeStatus=1\relax
+        \writexviiitrue
+    \else
+        \writexviiifalse
+    \fi
+}{}
+
+% ------------------------------------------
+% Quotation marks and Persian font
+% ------------------------------------------
+
+\NewDocumentCommand{\prq}{}{«}
+\ExplSyntaxOn
+\NewDocumentCommand{\plq}{}
+{
+    \mode_if_horizontal:TF
+    {
+        \int_compare:nNnTF { \tex_lastnodetype:D } = { 11 }
+        {
+            \unskip »
+            \peek_regex:nF { ، | ؛ | ؟ | » | … } { \xspace }
+        }
+        { » }
+    }
+    { » }
+}
+\ExplSyntaxOff
+% Determine Babel's current Persian roman family without leaving the
+% surrounding language or direction changed.
+\ifTUTeX
+    \DeclareRobustCommand\persianfont{%
+        \not@math@alphabet\persianfont\relax
+        \uper@persian@font{rm}\rmdefault\rmfamily
+    }
+\else
+    \DeclareRobustCommand\persianfont{%
+        \begingroup
+        \selectlanguage{\uper@name@persian}%
+        \rmfamily
+        \xdef\uper@persian@encoding{\f@encoding}%
+        \xdef\uper@persian@family{\f@family}%
+        \endgroup
+        \fontencoding{\uper@persian@encoding}%
+        \fontfamily{\uper@persian@family}\selectfont
+    }
+\fi
+
+% ------------------------------------------
+% Persian and Shahanshahi calendar dates
+% ------------------------------------------
+
+% The Shahanshahi year is the Solar Hijri year plus 1180.
+\def\uper@shahanshahi@year#1{\numexpr#1+1180\relax}
+\newcount\persianyear
+\newcount\persianmonth
+\newcount\persianday
+\newcount\shahyear
+\@ifundefined{bbl@ca@persian}{\input{babel-ca-persian.tex}}{}
+\babelcalendar{persian}\uper@date@year\uper@date@month\uper@date@day
+\persianyear=\uper@date@year\relax
+\persianmonth=\uper@date@month\relax
+\persianday=\uper@date@day\relax
+\shahyear=\uper@shahanshahi@year{\persianyear}
+
+% Keep each numeral left-to-right in pdfTeX's TeXXeT mode.
+\ifPDFTeX
+    \def\uper@date@number#1{\leavevmode\beginL#1\endL}
+\else
+    \let\uper@date@number\@firstofone
+\fi
+
+% Convert the current TeX date without changing the saved registers.
+\protected\def\uper@persian@date#1{%
+    \begingroup
+    \babelcalendar{persian}\uper@date@year\uper@date@month\uper@date@day
+    \uper@date@number{\BabelDated{\uper@date@day}}\BabelDateSpace{}%
+    \ifcase\uper@date@month\relax
+    \or فروردین\or اردیبهشت\or خرداد\or تیر\or مرداد\or شهریور%
+    \or مهر\or آبان\or آذر\or دی\or بهمن\or اسفند%
+    \fi
+    \BabelDateSpace{}\uper@date@number{\BabelDatey{#1}}%
+    \endgroup
+}
+\protected\def\uper@shahanshahi@date{%
+    \uper@persian@date{\uper@shahanshahi@year{\uper@date@year}}%
+}
+\ifPDFTeX
+    \ProvideDocumentCommand{\persiantoday}{}{%
+        \foreignlanguage{\uper@name@persian}{\uper@persian@date{\uper@date@year}}%
+    }
+\fi
+\DeclareRobustCommand*\shahtoday{%
+    \foreignlanguage{\uper@name@persian}{\uper@shahanshahi@date}%
+}
+
+\ifuper@shahanshahi
+    \expandafter\g@addto@macro\csname date\uper@name@persian\endcsname{%
+        \let\today\uper@shahanshahi@date}%
+\fi
+
+\input{unipersian-mathdigits.def}
+\makeatletter
+\ifx\uper@quickindex\@empty\else
+    \input{unipersian-quickindex.def}%
+\fi
 
 
 \makeatletter
@@ -138,6 +347,14 @@
     \input{unipersian-fonts.def}
 \fi
 
+
+% ------------------------------------------
+% listings integration
+% ------------------------------------------
+
+\AddToHook{package/listings/after}{%
+    \RequirePackage{unipersian-listings}%
+}
 
 % ------------------------------------------
 % Book/report adaptations for a Persian main language
@@ -187,6 +404,27 @@
     \par
 }%
 
+\NewDocumentEnvironment{persian*}{}%
+{\begin{persian}\bbd@noautoindent}%
+{\end{persian}}%
+
+% Persian list items keep the enclosing list and select the Persian language.
+\NewDocumentEnvironment{persianitems}{}%
+{\begin{otherlanguage}{\uper@name@persian}\begin{RTLitems}}%
+{\end{RTLitems}\end{otherlanguage}}%
+% The XePersian manual also uses this spelling.
+\NewDocumentEnvironment{parsiitems}{}%
+{\begin{persianitems}}{\end{persianitems}}%
+
+
+\ifuper@localize
+    \ifPDFTeX
+        \PackageError{unipersian}{The localize option requires XeTeX or LuaTeX}%
+        {Persian command names require a Unicode TeX engine.}%
+    \else
+        \input{unipersian-localize.def}%
+    \fi
+\fi
 
 % ------------------------------------------------
 % DeclareUnicodeCharacters

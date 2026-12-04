@@ -1,0 +1,11 @@
+% Test with -no-shell-escape, -shell-restricted and -shell-escape.
+\documentclass{article}
+\usepackage{unipersian}
+\begin{document}
+\ifnum\ShellEscapeStatus=1
+  \ifwritexviii\else\errmessage{Expected unrestricted shell escape}\fi
+\else
+  \ifwritexviii\errmessage{Expected disabled or restricted shell escape}\fi
+\fi
+Shell escape status: \the\ShellEscapeStatus.
+\end{document}

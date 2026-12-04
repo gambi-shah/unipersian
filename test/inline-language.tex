@@ -1,0 +1,24 @@
+\documentclass{article}
+\usepackage{tasks}
+\usepackage{unipersian}
+\settextfont{Amiri}
+\pagestyle{empty}
+\def\expectedfigurename{شکل}
+\begin{document}
+\begin{latin}
+\begin{tasks}[label=\arabic*.,label-width=2ex](1)
+\task $P\vdash Q$\hfill\rl{\ifx\figurename\expectedfigurename\else
+  \errmessage{Persian captions were not selected}\fi (تکرار)}
+\task $P\vdash Q$\hfill\foreignlanguage[captions]{persian}{(تکرار)}
+\task $P\vdash Q$\hfill\foreignlanguage{persian}{(تکرار)}
+\task $P\vdash Q$\hfill\RL{(تکرار)}
+\task $P\vdash Q$\hfill\RLE{(تکرار)}
+\task $P\vdash Q$\hfill\lr{(repetition)}
+\task $P\vdash Q$\hfill\LR{(repetition)}
+\task $P\vdash Q$\hfill\LRE{(repetition)}
+\end{tasks}
+\end{latin}
+\begin{RTL}
+\noindent\rl{متن فارسی}\hfill\lr{LEFTMARK}\par
+\end{RTL}
+\end{document}

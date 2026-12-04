@@ -1,0 +1,50 @@
+% unipersian-quickindex.def: automatic Persian index generation.
+%
+% This file is part of the UniPersian package.
+%
+% Copyright (C) 2026 Amer Amikhteh.
+% Adapted from the quickindex implementation of XePersian, copyright
+% (c) 2008--2026 Vafa Khalighi and (c) 2018--2020 bidi-tex GitHub
+% Organization.
+%
+% Distributed and modifiable under the LaTeX Project Public License,
+% version 1.3c or later: https://www.latex-project.org/lppl/
+% This work is provided without warranty.
+%
+% This work has the LPPL maintenance status "maintained".
+% The current maintainer is Amer Amikhteh.
+
+
+\ProvidesFile{unipersian-quickindex.def}[2026/12/04 v1.0.0 Automatic Persian index]
+\ifwritexviii\else
+    \PackageError{unipersian}{quickindex requires unrestricted shell escape}%
+    {Run the engine with -shell-escape, or generate the index separately.}%
+\fi
+% Babel can wrap page numbers in direction markup which xindy cannot parse.
+% Its counters* layout already installs this index-only output filter.
+\ifLuaTeX
+    \IfBabelLayout{counters*}{}{%
+        \directlua{luatexbase.add_to_callback('process_output_buffer',
+            Babel.discard_sublr, 'unipersian.quickindex')}%
+    }%
+\fi
+\AtBeginDocument{%
+    \@ifclassloaded{memoir}{%
+        \PackageError{unipersian}{quickindex does not support the memoir class}{}%
+    }{%
+        \@ifundefined{@indexfile}{%
+            \PackageError{unipersian}{quickindex requires \string\makeindex}%
+            {Load makeidx and call \string\makeindex\space in the preamble.}%
+        }{%
+            \renewcommand\printindex{%
+                \clearpage
+                \immediate\closeout\@indexfile
+                \ShellEscape{xindy -L persian-variant\uper@quickindex\space
+                    -C utf8 -M texindy -M page-ranges
+                    -o "\jobname.ind" "\jobname.idx"}%
+                \@input@{\jobname.ind}%
+            }%
+        }%
+    }%
+}
+\endinput

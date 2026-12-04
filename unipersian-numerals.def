@@ -1,6 +1,4 @@
-% unipersian-numerals.def
-%
-% UniPersian: Persian language support for LaTeX.
+% unipersian-numerals.def: Persian numeral representations for UniPersian.
 %
 % Copyright (C) 2026 Amer Amikhteh
 %
@@ -22,8 +20,9 @@
 %
 % The current maintainer of this work is Amer Amikhteh.
 
+
 \ProvidesFile{unipersian-numerals.def}
-[2026/10/18 v0.3.0 Persian numeral definitions]
+[2026/12/04 v1.0.0 Persian numeral definitions]
 
 
 \makeatletter
@@ -80,13 +79,14 @@
 % Adadi, full Persian words
 % -------------------------------------------------
 
-\newcommand{\adadi}[1]{%
+\NewExpandableDocumentCommand{\adadi}{+m}{%
     \expandafter\@adadi\csname c@#1\endcsname
 }
 
-\newcommand{\@adadi}[1]{%
-    \uper@numberstring{#1}\uper@yekanii{صفر}{}%
-}
+\ExplSyntaxOn
+\cs_new:Npn \@adadi #1
+{ \uper@numberstring {#1} \uper@yekanii {صفر} {} }
+\ExplSyntaxOff
 
 \let\adadinumeral\@adadi
 
@@ -289,13 +289,15 @@
 % Tartibi, full Persian ordinal words
 % -------------------------------------------------
 
-\newcommand{\tartibi}[1]{%
+\NewExpandableDocumentCommand{\tartibi}{+m}{%
     \expandafter\@tartibi\csname c@#1\endcsname
 }
 
-\newcommand{\@tartibi}[1]{%
-    \uper@numberstring@tartibi{#1}\uper@tartibi{صفرم}{م}%
-}
+\ExplSyntaxOn
+\cs_new:Npn \@tartibi #1
+{ \uper@numberstring@tartibi {#1} \uper@tartibi {صفرم} {م} }
+\ExplSyntaxOff
+
 
 \let\tartibinumeral\@tartibi
 

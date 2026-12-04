@@ -1,10 +1,8 @@
-% unipersian-listings.sty
-%
-% UniPersian: Persian language support for LaTeX.
+% unipersian-listings.sty: Persian support for the listings package.
 %
 % Copyright (C) 2026 Amer Amikhteh
 %
-% This file is part of the UniPersian package.
+% This package accompanies UniPersian and also supports XePersian.
 %
 % This work is free software: you may redistribute it and/or modify
 % it under the terms of the LaTeX Project Public License as published
@@ -22,8 +20,9 @@
 %
 % The current maintainer of this work is Amer Amikhteh.
 
+
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{unipersian-listings}[2026/10/18 v0.3.0 Persian support for listings package]
+\ProvidesPackage{unipersian-listings}[2026/12/04 v1.0.0 Persian support for listings package]
 
 \RequirePackage{listings}
 
@@ -44,14 +43,6 @@
 \newdimen\falst@avail
 \newdimen\falst@effectivewidth
 
-\newcommand{\falstNoPar}{%
-    \ifhmode
-        \ifinner
-        \else
-            \unskip
-        \fi
-    \fi
-}
 
 \DeclareRobustCommand{\fa}[1]{%
     \leavevmode

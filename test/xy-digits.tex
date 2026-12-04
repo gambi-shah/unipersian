@@ -1,0 +1,14 @@
+\documentclass{article}
+\usepackage{iftex}
+\ifLuaTeX\usepackage{luatex85}\fi
+\ifdefined\XYAfter\else\usepackage[all]{xy}\fi
+\usepackage{unipersian}
+\ifdefined\XYAfter\usepackage[all]{xy}\fi
+\tracinglostchars=3
+\begin{document}
+متن فارسی 123
+\[(\forall x)(Ax\to Bx)\]
+\[
+\xymatrix{x\ar[r]\ar@/_1pc/@{.>}[rr]|{\SelectTips{cm}{}\object@{/}}|{}&y\ar[r]&z}
+\]
+\end{document}

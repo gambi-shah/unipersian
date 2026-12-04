@@ -1,0 +1,53 @@
+% Run with XeLaTeX, LuaLaTeX and pdfLaTeX.
+\documentclass{article}
+\usepackage{iftex}
+% Define \PredefinedStars on the command line to test replacement of existing
+% directional environments after Babel has loaded but before BabelBidi's API.
+\ifdefined\PredefinedStars
+ \ifXeTeX\else
+  \AddToHook{package/babelbidi-lang/after}{%
+    \typeout{Checking replacement of predefined directional blocks}%
+    \DeclareDocumentEnvironment{RTL*}{}{\errmessage{Old RTL* used}}{}%
+    \DeclareDocumentEnvironment{LTR*}{}{\errmessage{Old LTR* used}}{}%
+  }
+ \fi
+\fi
+\usepackage{unipersian}
+\setlength\parindent{24pt}
+\pagestyle{empty}
+\newcommand\checkzeroindent{%
+  \ifdim\parindent=0pt\else\errmessage{Expected no indentation}\fi}
+\newcommand\checkrestoredindent{%
+  \ifdim\parindent=24pt\else\errmessage{Indentation was not restored}\fi}
+\newcommand\checkdirectionindent{%
+  \ifXeTeX\checkrestoredindent\else\checkzeroindent\fi}
+\begin{document}
+\begin{LTR*}
+\checkdirectionindent
+\noindent LTRbase\par
+\checkdirectionindent LTRauto\par
+\indent LTRexplicit\par
+\end{LTR*}
+\checkrestoredindent
+\begin{RTL*}
+\checkdirectionindent
+\noindent RTLbase\par
+\checkdirectionindent RTLauto\par
+\indent RTLexplicit\par
+\end{RTL*}
+\checkrestoredindent
+\begin{latin*}
+\checkzeroindent
+\noindent LATbase\par
+\checkzeroindent LATauto\par
+\indent LATexplicit\par
+\end{latin*}
+\checkrestoredindent
+\begin{persian*}
+\checkzeroindent
+\noindent PERbase\par
+\checkzeroindent PERauto\par
+\indent PERexplicit\par
+\end{persian*}
+\checkrestoredindent
+\end{document}

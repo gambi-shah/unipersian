@@ -1,0 +1,150 @@
+% unipersian-cover.def: Cover layout for the UniPersian manual.
+%
+% This file is part of the UniPersian documentation.
+%
+% Copyright (C) 2026 Amer Amikhteh.
+%
+% Load this file in the manual preamble after unipersian, tikz,
+% pkgmeta, and hyperref. It also loads uperflag and amikhteh-logo.
+%
+% Distributed and modifiable under the LaTeX Project Public License,
+% version 1.3c or later: https://www.latex-project.org/lppl/
+% This work is provided without warranty.
+%
+% This work has the LPPL maintenance status "maintained".
+% The current maintainer is Amer Amikhteh.
+%
+\ProvidesFile{unipersian-cover.def}
+[2026/12/04 v0.1.0 UniPersian manual cover]
+
+\usepackage{uperflag}
+\usepackage[manual]{amikhteh-logo}
+
+\definecolor{UPCoverPaper}{HTML}{F7F5EE}
+\definecolor{UPCoverInk}{HTML}{171D36}
+\definecolor{UPCoverTeal}{HTML}{16665E}
+\definecolor{UPCoverTint}{HTML}{DFECE3}
+
+\newcommand*\UPcoverfa[3]{\rl{\sffamily\fontsize{#1}{#2}\selectfont #3}}
+\newcommand*\UPcoveren[3]{\lr{\sffamily\fontsize{#1}{#2}\selectfont #3}}
+
+% Dedicated Persian fonts for the cover.
+\defpersianfont\UPcoverglyphfont{XB Kayhan Sayeh}
+\defpersianfont\UPcovertitlefont{IranNastaliq}
+
+\newsavebox{\UPcovermark}
+\newsavebox{\UPcoverflag}
+\newcommand*\UniPersianCoverFlagWidth{30mm}
+
+\ExplSyntaxOn
+\NewExpandableDocumentCommand \UPcoverdigits {m}
+{ \exp_args:Ne \__up_cover_digits:n {#1} }
+
+\cs_new:Npn \__up_cover_digits:n #1
+{ \tl_map_function:nN {#1} \__up_cover_digit:n }
+
+\cs_new:Npn \__up_cover_digit:n #1
+{
+    \str_case:nnF {#1}
+    % Box the literal version dots so Persian number shaping cannot replace them.
+    {{0}{۰}{1}{۱}{2}{۲}{3}{۳}{4}{۴}{5}{۵}{6}{۶}{7}{۷}{8}{۸}{9}{۹}{.}{\hbox{.}}} {#1}
+}
+\ExplSyntaxOff
+
+% Keep compound numbers in their original order, in the Persian typeface.
+\newcommand*\UPcovernumber[3]{\UPcoverfa{#1}{#2}{\hbox dir TLT{\UPcoverdigits{#3}}}}
+
+\newcommand*\UPcoverlongdate{%
+    \begingroup
+    \renewcommand*\BabelDated[1]{\UPcoverdigits{\number##1}}%
+    \renewcommand*\BabelDatey[1]{\UPcoverdigits{\number##1}}%
+    \localedate[calendar=persian]{\UPcoveryear}{\UPcovermonth}{\UPcoverday}%
+    \endgroup}
+
+\newcommand*\UPcoverartwork{%
+    \begingroup
+    \edef\UPcoverconvert{\noexpand\babelcalendar
+        [\pkgmeta[year]{unipersian}-\pkgmeta[month]{unipersian}-\pkgmeta[day]{unipersian}]
+        {persian}\noexpand\UPcoveryear\noexpand\UPcovermonth\noexpand\UPcoverday}%
+    \UPcoverconvert
+    % Box the logo and flag before opening the page picture.
+    \sbox{\UPcovermark}{\AmikhtehLogo[size=20mm,primary=UPCoverInk,accent=UPCoverTeal]}%
+    \sbox{\UPcoverflag}{\uperflag[\UniPersianCoverFlagWidth]}%
+    \hypersetup{urlcolor=UPCoverTeal}%
+    \LR{\begin{tikzpicture}[overlay,x=\paperwidth,y=-\paperheight,
+                every node/.style={inner sep=0pt,outer sep=0pt}]
+            \fill[UPCoverPaper] (0,0) rectangle (1,1);
+            \fill[UPCoverTeal] (0,0) rectangle (1,.009);
+            \color{UPCoverInk}
+
+            % Header on the shared editorial grid.
+            \node[anchor=base east,text=UPCoverTeal] at (.90,.092)
+            {\UPcoverfa{13}{18}{\bfseries راهنمای کاربر}};
+            \node[anchor=base west,text=UPCoverTeal] at (.10,.092)
+            {\href{https://github.com/gambi-shah/unipersian}{\UPcoveren{10}{14}{github.com/gambi-shah/unipersian}}};
+            \draw[UPCoverInk,opacity=.26,line width=.5pt] (.10,.117) -- (.90,.117);
+
+            % A single Persian glyph on its typesetting guides: the package's own motif.
+            \fill[UPCoverTint] (.10,.230) rectangle (.49,.649);
+            \foreach \y in {.350,.459,.550}{%
+                    \draw[UPCoverTeal,opacity=.24,dash pattern=on 1pt off 2pt,line width=.45pt]
+                    (.121,\y) -- (.469,\y);%
+                }
+            \node[anchor=base,text=UPCoverTeal] at (.295,.459)
+            {\UPcoverfa{232}{240}{\UPcoverglyphfont پ}};
+            \draw[UPCoverTeal,opacity=.55,line width=.7pt] (.121,.261) -- (.121,.246) -- (.143,.246);
+            \draw[UPCoverTeal,opacity=.55,line width=.7pt] (.447,.633) -- (.469,.633) -- (.469,.618);
+
+            % The two names form a right-aligned typographic lockup.
+            \node[anchor=base east] at (.90,.393)
+            {\UPcoverfa{43}{55}{\UPcovertitlefont یونی‌پرشین}};
+            \node[anchor=base east,text=UPCoverTeal] at (.90,.451)
+            {\UPcoveren{21}{27}{\bfseries UniPersian}};
+            \draw[UPCoverTeal,line width=1.2pt] (.847,.490) -- (.90,.490);
+            \node[anchor=base east] at (.90,.546)
+            {\UPcoverfa{16}{23}{حروف‌چینی فارسی در لاتک}};
+
+            % Edition details and credit on one quiet strip, not a second color field.
+            \fill[UPCoverTint,opacity=.6] (.085,.755) rectangle (.915,.869);
+            \draw[UPCoverTeal,opacity=.22,line width=.5pt] (.375,.778) -- (.375,.846);
+            \draw[UPCoverTeal,opacity=.22,line width=.5pt] (.605,.778) -- (.605,.846);
+            \node[anchor=base east,text=UPCoverTeal] at (.585,.795)
+            {\UPcoverfa{10}{14}{نسخهٔ بسته}};
+            \node[anchor=base east] at (.585,.834)
+            {\UPcovernumber{15}{20}{\pkgmeta[version]{unipersian}}};
+            \node[anchor=base east,text=UPCoverTeal] at (.355,.795)
+            {\UPcoverfa{10}{14}{تاریخ انتشار}};
+            \node[anchor=base east] at (.355,.834)
+            {\UPcoverfa{14}{20}{\UPcoverlongdate}};
+            \node[anchor=east] at (.90,.812) {\usebox{\UPcovermark}};
+            \node[anchor=base east,text=UPCoverTeal] at (.805,.795)
+            {\UPcoverfa{10}{14}{نگهدارندهٔ بسته}};
+            \node[anchor=base east] at (.805,.834)
+            {\UPcoverfa{15}{20}{\bfseries عامر آمیخته}};
+
+            \draw[UPCoverInk,opacity=.14,line width=.45pt] (.10,.886) -- (.90,.886);
+            \node[anchor=west] (upcoverflag) at (.10,.926)
+            {\usebox{\UPcoverflag}};
+
+            \node[anchor=north, yshift=-2mm, text=UPCoverInk]
+            at (upcoverflag.south)
+            {\UPcoverfa{10}{14}{سال \hbox dir TLT{\UPcoverdigits{\the\shahyear}} شاهنشاهی}};
+
+            \node[anchor=east] at (.90,.926)
+            {\UPcoverfa{10}{14}{\lr{LuaTeX} (پیشنهادی)\enspace ·\enspace
+                    \lr{XeTeX}\enspace ·\enspace \lr{pdfTeX} (پایه)}};
+        \end{tikzpicture}}%
+    \endgroup
+}
+
+\newcommand*\UniPersianCover{%
+    \thispagestyle{empty}%
+    \thispdfpagelabel{جلد}%
+    \hypersetup{pageanchor=false}%
+    \AddToHookNext{shipout/background}{\put(0,0){\UPcoverartwork}}%
+    % Overlay origin is the physical top-left corner, even in an RTL manual.
+    \begingroup\pagedir TLT\relax\null\clearpage\endgroup
+    \setcounter{page}{1}%
+    \hypersetup{pageanchor=true}%
+}
+% --- End cover ---
